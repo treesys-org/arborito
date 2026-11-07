@@ -99,6 +99,11 @@
  </keywords>
 
  <releases>
+ <release version="0.1.5-alpha" date="2026-11-08">
+ <description>
+ <p>Windows and Android download buttons open the installer that is actually published, instead of a filename guessed from the build you are running.</p>
+ </description>
+ </release>
  <release version="0.1.4-alpha" date="2026-09-27">
  <description>
  <p>Explore lists published courses again, with each course's icon. Retired courses stay out of search. A failed script load on a local preview no longer reloads forever.</p>

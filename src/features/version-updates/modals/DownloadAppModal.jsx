@@ -6,7 +6,6 @@ import { ModalHubHero } from '../../../app/components/ModalHero.jsx';
 import { CommunityBrandIcon } from '../../../shared/ui/CommunityBrandIcon.jsx';
 import { isElectronDesktop, isCapacitorNative } from '../../learning/api/electron-bridge.js';
 import { getReleaseDownloadPlatforms, GITHUB_RELEASES, fetchNewestGithubReleaseTag } from '../../../shared/lib/release-downloads.js';
-import { ARBORITO_APP_VERSION } from '../../../core/version.js';
 import { PRODUCT_SCREENSHOT_FILES, productScreenshotSrc } from '../../../shared/lib/product-screenshots.js';
 import { useShellModalLang } from '../../../app/hooks/useHookShell.js';
 import { ModalBinaryFooter } from '../../../shared/ui/ModalBinaryFooter.jsx';
@@ -66,22 +65,25 @@ function DownloadAppCompare({ ui }) {
 }
 
 function DownloadAppPanel({ ui }) {
-    const [version, setVersion] = useState(ARBORITO_APP_VERSION);
+    const [publishedVersion, setPublishedVersion] = useState('');
 
     useEffect(() => {
         let cancelled = false;
         fetchNewestGithubReleaseTag()
             .then((tag) => {
-                if (!cancelled && tag) setVersion(tag);
+                if (!cancelled && tag) setPublishedVersion(tag);
             })
             .catch(() => {
-                /* keep ARBORITO_APP_VERSION */
+                /* Windows/Android stay on the releases page until a tag is known. */
             });
         return () => {
             cancelled = true;
         };
     }, []);
-    const platforms = getReleaseDownloadPlatforms(version);
+    const platforms = getReleaseDownloadPlatforms(publishedVersion || undefined).map((p) => {
+        if (publishedVersion || p.id === 'linux') return p;
+        return { ...p, url: GITHUB_RELEASES };
+    });
     const title = ui.downloadVignetteTitle || ui.downloadAppChip || 'Get the app';
     const hint = ui.downloadVignetteHint || ui.downloadAppChipHint || '';
     const allLabel = ui.downloadVignetteAll || 'All releases';
@@ -95,7 +97,7 @@ function DownloadAppPanel({ ui }) {
                     const sub = ui[p.subKey] || p.fallbackSub;
                     return (
                         <a
-                            key={p.url}
+                            key={p.id}
                             className="arborito-download-app-panel__platform arborito-surface-tile"
                             data-brand={p.brand}
                             href={p.url}

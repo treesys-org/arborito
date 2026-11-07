@@ -6,6 +6,16 @@ Arborito ships as **web** ([arborito.org](https://arborito.org), continuous depl
 
 ## Unreleased
 
+## 0.1.5-alpha — 2026-11-08
+
+### Fixed
+
+- Windows and Android download buttons open the installer that is actually published. They no longer guess a filename from the build you are running, which could point at a release that is not up yet.
+
+### Notes
+
+- Windows continues to update via GitHub Releases (`latest.yml`). Android remains a direct APK from Releases. Web users on arborito.org keep receiving site deploys independently of this tag.
+
 ## 0.1.4-alpha — 2026-09-27
 
 ### Fixed

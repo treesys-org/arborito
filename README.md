@@ -14,7 +14,7 @@
 
 Pick a subject, explore a visual map at your own pace, plant your own course, translate lessons, or remix what others published. No subscription, no mandatory account, no ads.
 
-> **v0.1.4 alpha** at [arborito.org](https://arborito.org). Try it, tell us what confuses you, plant a tree, or contribute. See [CHANGELOG.md](CHANGELOG.md) for tagged release notes (web deploys continuously; desktop installs follow release tags).
+> **v0.1.5 alpha** at [arborito.org](https://arborito.org). Try it, tell us what confuses you, plant a tree, or contribute. See [CHANGELOG.md](CHANGELOG.md) for tagged release notes (web deploys continuously; desktop installs follow release tags).
 
 **Knowledge is a right, not a privilege.** Arborito is a **community project**, not a product catalogue. The goal is a forest everyone tends together.
 
@@ -123,16 +123,9 @@ Docs: [`docs/PYTHON_SDK.md`](docs/PYTHON_SDK.md). Browser Arcade uses **`window.
 
 Details: [`docs/PRODUCT_GUIDE.md`](docs/PRODUCT_GUIDE.md#web-vs-desktop), [`docs/AUTH_AND_ACCOUNT.md`](docs/AUTH_AND_ACCOUNT.md).
 
-## Support the project (optional)
+## Help the project
 
-Arborito is **free software (GPL v3)**. If you find it useful, open **About → Community → Support Arborito**.
-
-| | |
-|---|---|
-| **One-time** | [Stripe](https://buy.stripe.com/14AcN4aEr2y007SclL8N201) |
-| **Monthly** (€2) | [Stripe](https://buy.stripe.com/eVqdR88wja0s6wg85v8N200) |
-
-**Free ways to help:** star the repo, join [r/treesys](https://www.reddit.com/r/treesys/), plant a tree, or open a PR.
+Arborito is **free software (GPL v3)**. Star the repo, join [r/treesys](https://www.reddit.com/r/treesys/), plant a tree, or open a PR.
 
 ## Hack on the code
 

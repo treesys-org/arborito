@@ -2,13 +2,10 @@
  * Default operator / report address: not stored in plain text in the bundle (Base64 only).
  * Not cryptographic security; reduces trivial harvesting via repo grep.
  * Fork: set `operatorEscalationEmail` and/or `treeReportEmail` in locales to override.
- * Optional locale overrides for name/phone/address: `operatorName`, `operatorPhone`, `operatorAddress`
- * (must be real pack keys — ShellStore.ui humanizes missing keys into junk like "operator Name").
+ * Optional locale overrides for the name: `operatorName`
+ * (must be a real pack key — ShellStore.ui humanizes missing keys into junk like "operator Name").
  */
 const _OP_EMAIL_B64 = 'c3VwcG9ydEB0cmVlc3lzLm9yZw==';
-const _OP_NAME_B64 = 'Q2FybG9zIFZhbGlu';
-const _OP_PHONE_B64 = 'MCAyMSA1MSAvIDk3IDE4IDcyNw==';
-const _OP_ADDRESS_B64 = 'T2JlcnN0ci4gMywgNDc4MjkgS3JlZmVsZA==';
 
 function _decodeB64(b64) {
     try {
@@ -25,15 +22,15 @@ function getBuiltInOperatorEmail() {
 }
 
 export function getBuiltInOperatorName() {
-    return _decodeB64(_OP_NAME_B64);
+    return '';
 }
 
 export function getBuiltInOperatorPhone() {
-    return _decodeB64(_OP_PHONE_B64);
+    return '';
 }
 
 export function getBuiltInOperatorAddress() {
-    return _decodeB64(_OP_ADDRESS_B64);
+    return '';
 }
 
 function _trimMailto(s) {

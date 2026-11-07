@@ -14,36 +14,29 @@ documentation, not legal advice; have counsel review the classification below.
   the operator position is to meet the intermediary and hosting duties that apply at
   this scale, and to document the rest. Relay transport is user-configured; Treesys does
   not operate relays.
-- **Size:** Treesys is a micro/small enterprise. Under **Art. 19**, the additional
-  online-platform obligations of Section 3 (Arts. 20–28: internal complaint handling,
-  out-of-court dispute bodies, trusted flaggers, transparency reports for platforms,
-  ad repositories, recommender transparency for platforms…) **do not apply** to
-  micro/small enterprises. They are therefore documented as N/A below; some related
-  safeguards are implemented anyway (redress paths, PoW gating, no ads or profiling
-  recommenders) and described in the table.
+- **Size:** Arborito is free software with no paid service. The extra online-platform
+  duties in Section 3 (Arts. 20–28: internal complaint handling, out-of-court dispute
+  bodies, trusted flaggers, platform transparency reports, ad repositories, recommender
+  transparency…) target commercial online platforms. They are documented as N/A below;
+  related safeguards that the Discover index does implement (redress paths, PoW gating,
+  no ads or profiling recommenders) are described in the table.
 
 ## Article-by-article
 
 | DSA provision | Status | Where |
 |---------------|--------|-------|
-| **Art. 11**: point of contact for authorities | ✅ | Impressum block names the single contact (operator e-mail): `locales/*/legal.json` → `impressumDetails`, `dsaContactBody`; rendered in `LegalSection.jsx` |
+| **Art. 11**: point of contact for authorities | ✅ | Legal notice names the contact email: `locales/*/legal.json` → `impressumDetails`, `dsaContactBody`; rendered in `LegalSection.jsx` |
 | **Art. 12**: point of contact for recipients | ✅ | Same contact, explicitly stated for recipients (`dsaContactBody`) |
-| **Art. 13**: legal representative | N/A | Operator is established in the EU (Germany, per Impressum) |
+| **Art. 13**: legal representative | N/A | Contact is the email in the legal notice |
 | **Art. 14**: terms: content-moderation policies, tools, algorithmic decision-making, in clear language | ✅ | `dsaModerationBody` (EN/ES) describes: read-side proof-of-work gating, report-threshold directory hiding, 48 h legal-dispute window, maintainer build blocklist, owner-moderated forums. Also summarised in the report dialog (`treeReportPolicyBody`) |
-| **Art. 15**: transparency reporting (intermediaries) | Exempt | Art. 15(2): does not apply to micro/small enterprises |
+| **Art. 15**: transparency reporting (intermediaries) | N/A | No ads and no central user database; the Discover index is a client-side listing |
 | **Art. 16**: notice and action mechanism | ✅ | Report → “Copyright” / “Illegal content” runs the legal-notice flow: exact location in tree (16(2)(b)), identification + substantiated explanation (16(2)(a)), evidence links, notifier name + e-mail (16(2)(c), with the CSAM anonymity exception stated), good-faith declaration (16(2)(d)). Code: `tree-legal-report-evidence-prompts.js`, `governance.js#putTreeLegalReport`, `sources-actions/publish.js` |
 | **Art. 16(4)**: confirmation of receipt | ✅ (adapted) | There is no server to send an acknowledgment; the signed, timestamped record on the network is the receipt, and the post-submit text (`legalReportSent`) says so explicitly |
 | **Art. 16(6)**: timely, diligent, non-arbitrary processing | ✅ (adapted) | Legal notices: ~48 h grace in Discover (deprioritized, still listed) for owner response; then hidden from in-app index only; **two independent legal notices** can hide immediately. Community reports: score threshold scales with votes/usage; weekly cap (3/community reporter); young-account weight 0.5×; owner **directory appeal** resets scoring |
 | **Art. 17**: statement of reasons | ✅ | Affected publishers get an in-app statement with facts (score, threshold, unique reporters), ground (community policy), scope (in-app directory visibility only) and redress path (Courses → row ⋯ → contest / legal response): `creatorDirectoryHiddenStatement`, `creatorReportsToastProgress`, `creatorLegalDisputeToast`, owner banner in `SourcesInternetRow.jsx` |
 | **Art. 18**: notification of suspected criminal offences | Documented | The operator holds no user data and cannot proactively detect offences; anyone (including the operator) seeing such content uses the authorities of their jurisdiction. Operator contact is published for authority requests (Art. 11) |
-| **Arts. 20–28** (Section 3, online platforms) | Exempt (Art. 19) | Micro/small enterprise. Spirit partially implemented anyway: redress path in every statement of reasons (≈ Art. 20), PoW + unique-reporter verification deters manifestly unfounded mass notices (≈ Art. 23), no advertising and no profiling-based recommender exists (≈ Arts. 26, 27, 28: nothing to disclose, directory ranking is votes/usage/recency, described in UI) |
+| **Arts. 20–28** (Section 3, online platforms) | N/A | No paid service. Related safeguards are still in the client: redress path in every statement of reasons, PoW + unique-reporter verification, no advertising and no profiling-based recommender (directory ranking is votes/usage/recency, described in UI) |
 | **GDPR interplay** | ✅ | Network consent gate before any relay connection (`core.js#_assertNetworkConsent`), privacy policy in `profile.json`, data-minimised directory (`docs/NETWORK.md`) |
-
-## German law (unchanged, still cited in the Impressum)
-
-- § 5 DDG (Diensteanbieter identification), `impressumDetails`
-- § 18 Abs. 2 MStV (editorial responsibility), `impressumDetails`
-- § 19 UStG (small-business VAT note), `impressumDetails`
 
 ## Anti-bot architecture (what makes moderation keep working at scale)
 
