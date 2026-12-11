@@ -88,6 +88,10 @@ check(
     /_directoryCrawlGen/.test(directoryListJs)
 );
 check(
+    'browse crawl still runs after bundle headers',
+    /else if \(merged\.length < limit\)/.test(directoryListJs) && !/headerBridgeRan/.test(directoryListJs)
+);
+check(
     'directory list does not await bundle warm before crawl',
     /queueMicrotask/.test(directoryListJs) &&
         /_publishedBundleStateCached\(\)/.test(directoryListJs) &&

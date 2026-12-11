@@ -29,6 +29,7 @@ import {
     directoryIndexChunkDTag
 } from '../nostr-spec.js';
 import { QUERY_MS_LONG, QUERY_MS, truncateUtf8 } from './_shared.js';
+import { publishedBundleStateFromHeaderEvents } from './bundle-header-state.js';
 
 export const directoryMixin = {
     _buildTreeDirectoryBody(pair, { universeId, title, titles = null, shareCode = '', recommendedRelays = null, description = '', descriptions = null, authorName = '', languages = null, contentKind = null, branchSetHash = null, forkOfUrl = null, icon = null, pow = null }) {
@@ -294,40 +295,7 @@ export const directoryMixin = {
      * @returns {{ live: Set<string>, known: Set<string> }}
      */
     _publishedBundleStateFromHeaderEvents(evs) {
-        /** @type {Map<string, { rank: string, live: boolean }>} */
-        const best = new Map();
-        for (const ev of evs || []) {
-            const arb = (ev.tags || []).find((t) => t && t[0] === 'arb' && t[1] === 'root' && t.length >= 4);
-            if (!arb) continue;
-            let meta;
-            try {
-                meta = JSON.parse(ev.content || 'null');
-            } catch {
-                continue;
-            }
-            if (!meta || typeof meta !== 'object') continue;
-            const ownerPub = String(arb[2] || '').trim();
-            const universeId = String(arb[3] || '').trim();
-            if (!ownerPub || !universeId) continue;
-            const key = `${ownerPub}/${universeId}`;
-            const updated = String(meta.updatedAt || '').trim();
-            const created = String(Math.max(0, Number(ev.created_at) || 0)).padStart(16, '0');
-            const rank = `${updated}\0${created}\0${String(ev.id || '')}`;
-            const prev = best.get(key);
-            if (prev && rank <= prev.rank) continue;
-            const live =
-                !meta.revoked && Math.max(0, Number(meta.chunkCount) || 0) > 0;
-            best.set(key, { rank, live });
-        }
-        /** @type {Set<string>} */
-        const live = new Set();
-        /** @type {Set<string>} */
-        const known = new Set();
-        for (const [key, state] of best) {
-            known.add(key);
-            if (state.live) live.add(key);
-        }
-        return { live, known };
+        return publishedBundleStateFromHeaderEvents(evs);
     },
 
     _publishedBundleKeysFromHeaderEvents(evs) {
@@ -340,12 +308,16 @@ export const directoryMixin = {
         /* No header intel → keep catalog (slow / empty relays). At scale the
          * header sample is tiny vs millions of listings — unknown must stay. */
         if (!known.size) return rows;
-        return rows.filter((r) => {
+        const filtered = rows.filter((r) => {
             const k = `${String(r.ownerPub || '')}/${String(r.universeId || '')}`;
             if (!known.has(k)) return true;
             /* Newest header is revoked / empty → drop (dead playlist or course). */
             return live.has(k);
         });
+        /* A sample that condemns every visible row is incomplete intel.
+         * It must not blank Explore after the catalog already painted. */
+        if (!filtered.length) return rows;
+        return filtered;
     },
 
     async _publishedBundleStateCached() {

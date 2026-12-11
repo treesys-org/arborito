@@ -494,6 +494,10 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
      * relay hits into a single dump after the fast peer finished.
      * @param {object[]} partial
      */
+    /* Once this fetch has shown courses, a later empty pass must not wipe them. */
+    let paintedAny = false;
+    /** @type {object[]} */
+    let lastPainted = [];
     const publishPartialRows = (partial) => {
         if (!stillCurrent()) return;
         let next = Array.isArray(partial) ? partial : [];
@@ -506,6 +510,12 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
         }
         next = enrichDirectoryRowsWithKnownIcons(next);
         if (next.length > fetchLimit) next = next.slice(0, fetchLimit);
+        if (!next.length) {
+            if (paintedAny) return;
+        } else {
+            paintedAny = true;
+            lastPainted = next;
+        }
         const snapshot = next;
         requestAnimationFrame(() => {
             if (!stillCurrent()) return;
@@ -744,8 +754,13 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
             if (fetchLimit >= DIRECTORY_CLIENT_FETCH_MAX) hitCap = false;
 
             if (!stillCurrent()) return;
-            /* Paint first; owned ghost sweep is background (must not delay Discover). */
-            setters.setGlobalDirRows(rows);
+            /* Paint first; owned ghost sweep is background (must not delay Discover).
+             * An empty final pass keeps whatever this fetch already showed. */
+            if (rows.length || !paintedAny) {
+                setters.setGlobalDirRows(rows);
+            } else {
+                rows = lastPainted;
+            }
             setters.setGlobalDirLoading(false);
             setters.setGlobalDirHitCap(hitCap);
             if (!rows.length && directoryFetchError) {
@@ -800,7 +815,6 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
         if (!stillCurrent()) return;
         setters.setGlobalDirHitCap(false);
         setters.setGlobalDirLoading(false);
-        setters.setGlobalDirRows([]);
         setters.setGlobalDirError(String(e?.message || e));
         onUpdate?.();
     }

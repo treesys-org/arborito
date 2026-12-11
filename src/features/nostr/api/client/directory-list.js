@@ -182,13 +182,13 @@ export const directoryListMixin = {
         }
 
         /*
-         * Kind 30100's newest events are not the catalog: other apps publish
-         * the same kind, and a short crawl stops before any Arborito row.
-         * Bundle headers (`arborito:bundle:hdr:`) are the courses that are
-         * actually online. Already-published copies have no `t=arborito` tag;
-         * new publishes do, and the tagged crawl below picks those up.
+         * Kind 30100's newest events are not the whole catalog: other apps
+         * publish the same kind, and a short unfiltered crawl stops before
+         * any Arborito row. Bundle headers paint courses that are online,
+         * including older publishes that never got `t=arborito`. That window
+         * is only the newest headers — new courses fill it — so the tagged
+         * crawl below still runs and fills whatever the header page missed.
          */
-        let headerBridgeRan = false;
         /** @type {Set<string>} */
         const headerKeySet = new Set();
         const applyHeaderRows = (headerRows) => {
@@ -212,7 +212,6 @@ export const directoryListMixin = {
             emitPartial(merged);
         };
         try {
-            headerBridgeRan = true;
             const headerRows = await this._listCatalogRowsFromBundleHeaders({
                 limit,
                 onPartial: applyHeaderRows,
@@ -296,7 +295,7 @@ export const directoryListMixin = {
                 }
                 emitPartial(merged);
             }
-        } else if (!headerBridgeRan && merged.length < limit) {
+        } else if (merged.length < limit) {
             const need = limit - merged.length;
             const rest = await this._traverseGlobalDirectoryEntries({
                 limit: need,

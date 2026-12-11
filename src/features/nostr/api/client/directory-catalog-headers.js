@@ -5,20 +5,26 @@
 
 import { directoryRowKey, normalizeCatalogRow } from '../directory-trigram-index.js';
 import { KIND_BUNDLE_HEADER, KIND_TREE_DIRECTORY, directoryDTag } from '../nostr-spec.js';
+import { bundleHeaderIdentity, bundleHeaderIsDead } from './bundle-header-state.js';
 import { QUERY_MS } from './_shared.js';
+
+export { bundleHeaderIdentity, bundleHeaderIsDead, publishedBundleStateFromHeaderEvents } from './bundle-header-state.js';
 
 /**
  * Courses already on the relays, read from bundle headers rather than the
  * kind-30100 tip. Newest header per universe wins; a later revoke/empty
  * header hides the older live one. Unsigned or non-Arborito `d` tags are
  * ignored.
+ *
+ * One relay page is only the newest headers. People publishing new courses
+ * fill that window, so we page backward with `until` until the requested
+ * page is full or a few older pages have been read.
  * @param {object} client
  * @param {{ limit?: number, onPartial?: (rows: object[]) => void }} [opts]
  * @returns {Promise<object[]>}
  */
 export async function listCatalogRowsFromBundleHeaders(client, opts = {}) {
     const limit = Math.max(1, Math.min(800, Number(opts.limit) || 200));
-    const prefix = 'arborito:bundle:hdr:';
     /** @type {Map<string, { ca: number, row: object | null }>} */
     const best = new Map();
     const seenIds = new Set();
@@ -28,10 +34,8 @@ export async function listCatalogRowsFromBundleHeaders(client, opts = {}) {
             const id = String(ev?.id || '');
             if (id && seenIds.has(id)) continue;
             if (id) seenIds.add(id);
-            const tags = Array.isArray(ev?.tags) ? ev.tags : [];
-            const d = String(tags.find((t) => t && t[0] === 'd')?.[1] || '');
-            if (!d.startsWith(prefix)) continue;
-            const arb = tags.find((t) => t && t[0] === 'arb' && t[1] === 'root' && t.length >= 4);
+            const idn = bundleHeaderIdentity(ev);
+            if (!idn) continue;
             let meta;
             try {
                 meta = JSON.parse(ev.content || 'null');
@@ -39,27 +43,12 @@ export async function listCatalogRowsFromBundleHeaders(client, opts = {}) {
                 continue;
             }
             if (!meta || typeof meta !== 'object') continue;
-            let ownerPub = arb ? String(arb[2] || '').trim() : '';
-            let universeId = arb ? String(arb[3] || '').trim() : '';
-            if (!ownerPub || !universeId) {
-                const rest = d.slice(prefix.length);
-                const sep = rest.indexOf(':');
-                if (sep > 0) {
-                    ownerPub = rest.slice(0, sep);
-                    universeId = rest.slice(sep + 1);
-                }
-            }
-            if (!ownerPub || !universeId) continue;
+            const { ownerPub, universeId } = idn;
             const ca = Number(ev.created_at) || 0;
             const key = directoryRowKey(ownerPub, universeId);
             const prev = best.get(key);
             if (prev && ca <= prev.ca) continue;
-            const chunks = Number(meta.chunkCount);
-            const dead =
-                meta.revoked === true ||
-                meta.delisted === true ||
-                (Number.isFinite(chunks) && chunks <= 0);
-            if (dead) {
+            if (bundleHeaderIsDead(meta)) {
                 best.set(key, { ca, row: null });
                 continue;
             }
@@ -76,80 +65,147 @@ export async function listCatalogRowsFromBundleHeaders(client, opts = {}) {
         }
     };
 
-    const rowsNow = () =>
-        [...best.values()]
+    const paintNewest = () => {
+        const page = [...best.values()]
             .filter((item) => item.row)
             .sort((a, b) => b.ca - a.ca)
             .slice(0, limit)
             .map((item) => item.row);
-
-    const relays = typeof client._relays === 'function' ? client._relays() : [];
-    const pageLimit = Math.min(160, Math.max(limit, 80));
-    const filter = { kinds: [KIND_BUNDLE_HEADER], limit: pageLimit };
-    /* Paint the first peer that has courses. Keep gathering until the
-     * peers that actually store the catalog have answered, without waiting
-     * out a relay that takes several seconds to come back empty. */
-    const hardMs = 2200;
-    const jobs = (relays.length ? relays : [null]).map((relay) => {
-        const run =
-            relay && typeof client._queryRelayDirect === 'function'
-                ? client._queryRelayDirect(relay, filter, hardMs)
-                : client._query(filter, hardMs);
-        return Promise.resolve(run)
-            .then((evs) => (Array.isArray(evs) ? evs : []))
-            .catch(() => []);
-    });
-
-    let closed = false;
-    /** @type {Promise<object[]>|null} */
-    let hydratePromise = null;
-    let hydratedInputCount = 0;
-    await new Promise((resolve) => {
-        const finish = () => {
-            if (closed) return;
-            closed = true;
-            clearTimeout(timer);
-            resolve();
-        };
-        const timer = setTimeout(finish, hardMs);
-        if (!jobs.length) {
-            finish();
-            return;
+        if (!page.length) return;
+        try {
+            opts.onPartial?.(page);
+        } catch {
+            /* UI partial paint must not abort the listing. */
         }
-        let open = jobs.length;
-        let painted = 0;
-        for (const job of jobs) {
-            job.then((evs) => {
-                if (closed || !evs.length) return;
-                ingest(evs);
-                const n = rowsNow().length;
-                if (n > painted) {
-                    painted = n;
-                    try {
-                        opts.onPartial?.(rowsNow());
-                    } catch {
-                        /* UI partial paint must not abort the listing. */
-                    }
-                    if (!hydratePromise && n >= Math.min(limit, 24)) {
-                        hydratedInputCount = n;
-                        hydratePromise = hydrateCatalogRowsFromDirectory(client, rowsNow(), {
-                            timeoutMs: 2200,
-                        });
-                    }
-                    if (n >= limit) finish();
-                }
-            }).finally(() => {
-                open -= 1;
-                if (open <= 0) finish();
-            });
-        }
-    });
+    };
 
-    const rows = rowsNow();
-    const early = hydratePromise ? await hydratePromise : null;
-    /* Same header set we already decorated while the other relays answered. */
-    if (early && rows.length === hydratedInputCount && early.some((r) => r && r.icon)) return early;
-    return hydrateCatalogRowsFromDirectory(client, rows, { timeoutMs: 2200 });
+    const pageLimit = Math.min(80, Math.max(limit, 40));
+
+    /**
+     * One newest-window per relay. Returns the oldest created_at in the
+     * window so the next pass can read the courses that window crowded out.
+     * @param {number | undefined} untilValue
+     * @param {number} hardMs
+     */
+    const loadHeaderWave = async (untilValue, hardMs) => {
+        const relays = typeof client._relays === 'function' ? client._relays() : [];
+        /** @type {Record<string, unknown>} */
+        const filter = { kinds: [KIND_BUNDLE_HEADER], limit: pageLimit };
+        if (Number.isFinite(untilValue)) filter.until = untilValue;
+        const jobs = (relays.length ? relays : [null]).map((relay) => {
+            const run =
+                relay && typeof client._queryRelayDirect === 'function'
+                    ? client._queryRelayDirect(relay, filter, hardMs)
+                    : client._query(filter, hardMs);
+            return Promise.resolve(run)
+                .then((evs) => (Array.isArray(evs) ? evs : []))
+                .catch(() => []);
+        });
+
+        let oldest = null;
+        let added = 0;
+        let closed = false;
+        await new Promise((resolve) => {
+            const finish = () => {
+                if (closed) return;
+                closed = true;
+                clearTimeout(timer);
+                resolve();
+            };
+            const timer = setTimeout(finish, hardMs);
+            if (!jobs.length) {
+                finish();
+                return;
+            }
+            let open = jobs.length;
+            for (const job of jobs) {
+                job.then((evs) => {
+                    if (closed || !evs.length) return;
+                    for (const ev of evs) {
+                        const ca = Number(ev?.created_at) || 0;
+                        if (ca && (oldest == null || ca < oldest)) oldest = ca;
+                    }
+                    const before = seenIds.size;
+                    ingest(evs);
+                    added += seenIds.size - before;
+                    paintNewest();
+                }).finally(() => {
+                    open -= 1;
+                    if (open <= 0) finish();
+                });
+            }
+        });
+        return { oldest, added };
+    };
+
+    /** Headers that Explore already rejected (directory delist) stay rejected. */
+    const confirmed = [];
+    /** @type {Set<string>} */
+    const confirmedKeys = new Set();
+    /** @type {Set<string>} */
+    const droppedKeys = new Set();
+
+    const adoptSurvivors = async () => {
+        /** @type {object[]} */
+        const pending = [];
+        const ranked = [...best.values()]
+            .filter((item) => item.row)
+            .sort((a, b) => b.ca - a.ca);
+        for (const item of ranked) {
+            const k = directoryRowKey(item.row.ownerPub, item.row.universeId);
+            if (!k || confirmedKeys.has(k) || droppedKeys.has(k)) continue;
+            pending.push(item.row);
+            if (pending.length >= limit - confirmed.length) break;
+        }
+        if (!pending.length) return;
+        const hydrated = await hydrateCatalogRowsFromDirectory(client, pending, { timeoutMs: 2200 });
+        const kept = new Set(
+            (Array.isArray(hydrated) ? hydrated : []).map((r) =>
+                directoryRowKey(r?.ownerPub, r?.universeId)
+            )
+        );
+        for (const row of pending) {
+            const k = directoryRowKey(row.ownerPub, row.universeId);
+            if (!k) continue;
+            if (!kept.has(k)) {
+                droppedKeys.add(k);
+                continue;
+            }
+            if (confirmedKeys.has(k)) continue;
+            confirmedKeys.add(k);
+            const full = hydrated.find((r) => directoryRowKey(r?.ownerPub, r?.universeId) === k);
+            confirmed.push(full || row);
+        }
+    };
+
+    const drainWave = async () => {
+        for (;;) {
+            if (confirmed.length >= limit) return;
+            const before = confirmedKeys.size + droppedKeys.size;
+            await adoptSurvivors();
+            if (confirmedKeys.size + droppedKeys.size === before) return;
+        }
+    };
+
+    let wave = await loadHeaderWave(undefined, 2200);
+    await drainWave();
+    /* Newest headers are often courses people just published and then took
+     * out of Explore. Drain each page, then read the next older one. */
+    for (let page = 1; page < 5 && confirmed.length < limit && wave.added && wave.oldest; page += 1) {
+        wave = await loadHeaderWave(wave.oldest - 1, 1800);
+        if (!wave.added) break;
+        await drainWave();
+    }
+
+    const out = confirmed.slice(0, limit);
+    if (out.length) {
+        try {
+            opts.onPartial?.(out);
+        } catch {
+            /* UI partial paint must not abort the listing. */
+        }
+    }
+    return out;
 }
 
 /**
