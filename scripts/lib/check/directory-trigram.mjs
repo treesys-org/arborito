@@ -88,6 +88,15 @@ check(
     /_directoryCrawlGen/.test(directoryListJs)
 );
 check(
+    'delist probe queries #d without authors',
+    (() => {
+        const start = directoryListJs.indexOf('async _collectLiveDirectoryDelistKeys');
+        const end = directoryListJs.indexOf('_purgeDirectoryDelistKeys');
+        const probe = start >= 0 && end > start ? directoryListJs.slice(start, end) : '';
+        return /'#d'/.test(probe) && !/authors/.test(probe) && /_queryRelayDirect/.test(probe);
+    })()
+);
+check(
     'browse crawl still runs after bundle headers',
     /else if \(merged\.length < limit\)/.test(directoryListJs) && !/headerBridgeRan/.test(directoryListJs)
 );

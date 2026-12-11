@@ -6,6 +6,11 @@ Arborito ships as **web** ([arborito.org](https://arborito.org), continuous depl
 
 ## Unreleased
 
+### Fixed
+
+- A course taken out of Explore no longer stays on screen when you search for its name. The scroll list was already the courses still listed there.
+- Search treats accents as the same letter, so "ingles" finds "Inglés".
+
 ## 0.1.6-alpha — 2026-12-12
 
 ### Fixed

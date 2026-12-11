@@ -1,5 +1,9 @@
 export function normSourcesQuery(s) {
-    return String(s || '').trim().toLowerCase();
+    return String(s || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '');
 }
 
 export function scoreSourcesMatch(query, ...haystacks) {

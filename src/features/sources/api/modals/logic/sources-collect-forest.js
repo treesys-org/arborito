@@ -3,7 +3,7 @@ import { formatNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
 import { listingKind } from '../../sources-kind-ui.js';
 import { resolveBranchRefDisplayNames } from '../../../../forest/api/tree-branch-labels.js';
 import { catalogTitlesSearchBlob } from '../../../../../shared/lib/catalog-titles.js';
-import { scoreSourcesMatch } from './sources-search-utils.js';
+import { normSourcesQuery, scoreSourcesMatch } from './sources-search-utils.js';
 import { getRowMetricsFromMap, shouldHideRowFromDirectory } from './sources-directory-row-state.js';
 import { canonicalNetworkTreeUrlString } from './sources-helpers.js';
 
@@ -21,9 +21,9 @@ function findLocalTreeForSavedSource(saved) {
 }
 
 function scoreTreesMatch(q, name, branchNames = []) {
-    const qq = String(q || '').trim().toLowerCase();
+    const qq = normSourcesQuery(q);
     if (!qq) return 1;
-    const h = String(name || '').trim().toLowerCase();
+    const h = normSourcesQuery(name);
     let best = 0;
     if (h) {
         if (h === qq) best = 100;
@@ -31,7 +31,7 @@ function scoreTreesMatch(q, name, branchNames = []) {
         else if (h.includes(qq)) best = 10;
     }
     for (const bn of branchNames) {
-        const b = String(bn || '').trim().toLowerCase();
+        const b = normSourcesQuery(bn);
         if (!b) continue;
         if (b === qq) best = Math.max(best, 90);
         else if (b.startsWith(qq)) best = Math.max(best, 45);

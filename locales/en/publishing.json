@@ -122,8 +122,8 @@
  "revokePublicTreeNoUniverse": "Open your own public online branch first.",
  "revokePublicTreeSuccessBody": "The public network was asked to stop serving this public copy. Readers with an offline or cached copy may still keep it on their device. You can publish again with a new link anytime.",
  "revokePublicTreeSuccessTitle": "Unpublished",
- "publicTreeListInDiscoverLabel": "List in the forest",
- "publicTreeListInDiscoverHint": "When on, anyone can find this course in the forest (Discover). When off, only people with the link or share code can open it.",
- "publicTreeListInDiscoverSwitchOn": "List in the forest",
- "publicTreeListInDiscoverSwitchOff": "Do not list in the forest"
+ "publicTreeListInDiscoverLabel": "Show in Explore",
+ "publicTreeListInDiscoverHint": "On, the course shows in Explore and in search. Off, it stays off that list. Only people with the link or share code can open it.",
+ "publicTreeListInDiscoverSwitchOn": "Show in Explore",
+ "publicTreeListInDiscoverSwitchOff": "Do not show in Explore"
 }

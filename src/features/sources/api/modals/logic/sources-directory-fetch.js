@@ -494,10 +494,13 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
      * relay hits into a single dump after the fast peer finished.
      * @param {object[]} partial
      */
-    /* Once this fetch has shown courses, a later empty pass must not wipe them. */
+    /* Once this fetch has shown courses, a later empty pass must not wipe them.
+     * A search that really ends empty still replaces the partial: the first
+     * header paint can be a course that Explore then rejects. */
     let paintedAny = false;
     /** @type {object[]} */
     let lastPainted = [];
+    let paintGen = 0;
     const publishPartialRows = (partial) => {
         if (!stillCurrent()) return;
         let next = Array.isArray(partial) ? partial : [];
@@ -517,8 +520,9 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
             lastPainted = next;
         }
         const snapshot = next;
+        const gen = ++paintGen;
         requestAnimationFrame(() => {
-            if (!stillCurrent()) return;
+            if (!stillCurrent() || gen !== paintGen) return;
             setters.setGlobalDirRows(snapshot);
             onUpdate?.();
         });
@@ -755,10 +759,15 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
 
             if (!stillCurrent()) return;
             /* Paint first; owned ghost sweep is background (must not delay Discover).
-             * An empty final pass keeps whatever this fetch already showed. */
-            if (rows.length || !paintedAny) {
+             * Browse: an empty final pass keeps whatever this fetch already showed.
+             * Search: an empty final pass is the answer (the partial was a course
+             * Explore then rejected) and must replace that partial. */
+            const searching = q.length > 0;
+            if (rows.length || !paintedAny || (searching && !directoryFetchError)) {
+                paintGen += 1;
                 setters.setGlobalDirRows(rows);
             } else {
+                paintGen += 1;
                 rows = lastPainted;
             }
             setters.setGlobalDirLoading(false);

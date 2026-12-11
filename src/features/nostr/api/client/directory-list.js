@@ -79,21 +79,30 @@ export const directoryListMixin = {
         if (!targets.length) return delisted;
 
         const BATCH = 24;
+        const relays = typeof this._relays === 'function' ? this._relays() : [];
         for (let i = 0; i < targets.length; i += BATCH) {
             const batch = targets.slice(i, i + BATCH);
             const dTags = batch.map((t) => t.d);
-            const authors = [...new Set(batch.map((t) => t.ownerPub))];
+            /* `#d` alone. A second filter field makes public relays (nos.lol
+             * and others) answer with nothing, so a course removed from
+             * Explore stays in search. The d tag already names the owner. */
+            const filter = {
+                kinds: [KIND_TREE_DIRECTORY],
+                '#d': dTags,
+                limit: Math.min(200, Math.max(batch.length * 4, 40)),
+            };
             let evs = [];
             try {
-                evs = await this._query(
-                    {
-                        kinds: [KIND_TREE_DIRECTORY],
-                        authors,
-                        '#d': dTags,
-                        limit: Math.min(200, Math.max(batch.length * 2, 40)),
-                    },
-                    QUERY_MS
-                );
+                if (relays.length && typeof this._queryRelayDirect === 'function') {
+                    const pages = await Promise.all(
+                        relays.map((relay) =>
+                            this._queryRelayDirect(relay, filter, QUERY_MS).catch(() => [])
+                        )
+                    );
+                    evs = pages.flat();
+                } else {
+                    evs = await this._query(filter, QUERY_MS);
+                }
             } catch {
                 evs = [];
             }
