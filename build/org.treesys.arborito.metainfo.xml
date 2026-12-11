@@ -99,6 +99,11 @@
  </keywords>
 
  <releases>
+ <release version="0.1.6-alpha" date="2026-12-12">
+ <description>
+ <p>Explore keeps published courses on screen, including older ones. Official Arcade cartridges open without a third-party prompt. The Linux sandbox no longer asks for your whole home folder.</p>
+ </description>
+ </release>
  <release version="0.1.5-alpha" date="2026-11-08">
  <description>
  <p>Windows and Android download buttons open the installer that is actually published, instead of a filename guessed from the build you are running.</p>

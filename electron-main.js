@@ -4,6 +4,12 @@
  */
 'use strict';
 
+/* Flatpak: file dialogs go through the document portal, so the sandbox does not
+ * need the whole home directory. Must be set before Electron starts GTK. */
+if (process.platform === 'linux' && process.env.FLATPAK_ID) {
+  process.env.GTK_USE_PORTAL = process.env.GTK_USE_PORTAL || '1';
+}
+
 const fs = require('fs');
 const path = require('path');
 const os = require('os');

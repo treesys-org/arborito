@@ -3,7 +3,7 @@
 export const ARBORITO_BUILD_ID = '2026-06-19d';
 
 /** App semver from package.json — bump together with package.json on each release tag. */
-export const ARBORITO_APP_VERSION = '0.1.5-alpha';
+export const ARBORITO_APP_VERSION = '0.1.6-alpha';
 
 /** Semver without prerelease suffix, e.g. `0.1.4-alpha` → `0.1.4`. */
 export function arboritoVersionDisplayCore() {

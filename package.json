@@ -1,6 +1,6 @@
 {
  "name": "arborito",
- "version": "0.1.5-alpha",
+ "version": "0.1.6-alpha",
  "description": "Visual Knowledge Explorer, Vite + React + Tailwind CSS v3.",
  "main": "electron-main.js",
  "scripts": {
@@ -184,13 +184,11 @@
     "--talk-name=org.freedesktop.portal.OpenURI",
     "--talk-name=org.freedesktop.portal.Camera",
     "--socket=fallback-x11",
-    "--socket=x11",
     "--socket=wayland",
     "--socket=pulseaudio",
     "--device=dri",
     "--device=shm",
-    "--filesystem=xdg-run/pipewire-0",
-    "--filesystem=home"
+    "--filesystem=xdg-run/pipewire-0"
    ]
   },
   "win": {

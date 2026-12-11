@@ -6,6 +6,21 @@ Arborito ships as **web** ([arborito.org](https://arborito.org), continuous depl
 
 ## Unreleased
 
+## 0.1.6-alpha — 2026-12-12
+
+### Fixed
+
+- Explore keeps the courses it already showed. A newer publish no longer clears the list after a short flash, and older published courses still load when you scroll.
+- Play on an official Arcade cartridge no longer asks you to allow a third-party game. A link to some other site still asks.
+
+### Changed
+
+- The Linux package no longer receives your whole home folder or the full X11 socket. Exports use the system file chooser. Network, window, audio, camera, and microphone stay available for courses, relays, and Sage.
+
+### Notes
+
+- Windows continues to update via GitHub Releases (`latest.yml`). Android remains a direct APK from Releases. Web users on arborito.org keep receiving site deploys independently of this tag.
+
 ## 0.1.5-alpha — 2026-11-08
 
 ### Fixed

@@ -21,14 +21,12 @@ export const FLATPAK_FINISH_ARGS = [
     '--talk-name=org.freedesktop.portal.OpenURI',
     '--talk-name=org.freedesktop.portal.Camera',
     '--socket=fallback-x11',
-    '--socket=x11',
     '--socket=wayland',
     '--socket=pulseaudio',
     '--device=dri',
     '--device=shm',
     /* PipeWire camera/mic for Chromium getUserMedia inside the sandbox. */
     '--filesystem=xdg-run/pipewire-0',
-    '--filesystem=home',
 ];
 
 export const FLATPAK_RUNTIME = 'org.freedesktop.Platform';

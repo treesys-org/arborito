@@ -1,4 +1,5 @@
 import { getArboritoStore as store } from '../../../core/store-singleton.js';
+import { isOfficialArboritoGamesCatalogUrl } from '../../arcade/api/arcade-games-cdn.js';
 import { clearLessonDraft } from '../../editor/api/logic/lesson-draft-persist.js';
 import { isExamLesson } from './exam-context.js';
 import { hasActiveQuizInProgress, hasExamAttemptInProgress } from './content-panel-quiz.js';
@@ -109,11 +110,15 @@ export async function launchInlineGame(ctx, url, title, topics) {
     const u = String(url || '').trim();
     if (!u) return;
 
+    /* Official cartridges live on jsDelivr only as a file host. They are
+     * Arborito games, not a third-party site the lesson is embedding. */
+    const officialCartridge = isOfficialArboritoGamesCatalogUrl(u);
+
     try {
         const { isMediaSrcBlocked, persistMediaOriginsConsent } = await import(
             '../../privacy-gdpr/api/third-party-media.js'
         );
-        if (isMediaSrcBlocked(u)) {
+        if (!officialCartridge && isMediaSrcBlocked(u)) {
             const ui = store.ui;
             const ok = await store.confirm(
                 ui.mediaConsentGameBody ||
@@ -137,7 +142,7 @@ export async function launchInlineGame(ctx, url, title, topics) {
     try {
         const hideKey = 'arborito-inline-game-warning-hide';
         const alreadyHidden = localStorage.getItem(hideKey) === 'true';
-        if (!alreadyHidden) {
+        if (!officialCartridge && !alreadyHidden) {
             const ui = store.ui;
             const msg =
                 ui.inlineGameWarning ||
