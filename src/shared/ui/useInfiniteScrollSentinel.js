@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Bottom sentinel for infinite list growth inside scrollable hubs/modals.
@@ -59,82 +59,56 @@ export function useInfiniteScrollSentinel({
     coolDownMs = 400,
 } = {}) {
     const sentinelRef = useRef(null);
-    const busyRef = useRef(busy);
     const loadRef = useRef(onLoadMore);
-    const enabledRef = useRef(enabled);
-    const coolRef = useRef(false);
-    const coolTimerRef = useRef(0);
-    busyRef.current = busy;
+    const nextAllowed = useRef(0);
     loadRef.current = onLoadMore;
-    enabledRef.current = enabled;
 
-    const stableGetRoot = useCallback(() => {
-        if (typeof getScrollRoot === 'function') return getScrollRoot() || null;
-        return null;
-    }, [getScrollRoot]);
-
-    const tryLoad = useCallback(() => {
-        if (!enabledRef.current || busyRef.current || coolRef.current) return;
-        coolRef.current = true;
-        loadRef.current?.();
-        if (coolTimerRef.current) window.clearTimeout(coolTimerRef.current);
-        coolTimerRef.current = window.setTimeout(() => {
-            coolRef.current = false;
-            coolTimerRef.current = 0;
-        }, Math.max(120, Number(coolDownMs) || 400));
-    }, [coolDownMs]);
-
-    useEffect(() => {
-        return () => {
-            if (coolTimerRef.current) window.clearTimeout(coolTimerRef.current);
-        };
-    }, []);
-
-    useEffect(() => {
-        if (!enabled) return undefined;
-        const el = sentinelRef.current;
-        if (!el) return undefined;
-
-        let cancelled = false;
-        let io = null;
-
-        const attach = () => {
-            if (cancelled) return;
-            const root = stableGetRoot();
-            io = new IntersectionObserver(
-                (entries) => {
-                    if (!entries.some((e) => e.isIntersecting)) return;
-                    tryLoad();
-                },
-                { root, rootMargin, threshold: 0 }
-            );
-            io.observe(el);
-        };
-
-        /* Scroll root may mount a frame later inside dock sheets. */
-        const raf = requestAnimationFrame(attach);
-        return () => {
-            cancelled = true;
-            cancelAnimationFrame(raf);
-            io?.disconnect();
-        };
-    }, [enabled, rootMargin, stableGetRoot, tryLoad]);
-
-    /*
-     * Re-arm after pagination while the sentinel is still in view.
-     * Without this, IO never fires again until the user scrolls away and back.
-     */
     useEffect(() => {
         if (!enabled || busy) return undefined;
         const el = sentinelRef.current;
         if (!el) return undefined;
-        const marginPx = rootMarginTopPx(rootMargin, stableGetRoot());
-        const id = requestAnimationFrame(() => {
-            const root = stableGetRoot();
-            if (isNearScrollRoot(el, root, marginPx)) tryLoad();
+
+        let done = false;
+        let timer = 0;
+        let io = null;
+        let root = null;
+        const check = () => {
+            if (done || timer || !el.isConnected) return;
+            if (!isNearScrollRoot(el, root, rootMarginTopPx(rootMargin, root))) return;
+            const wait = nextAllowed.current - performance.now();
+            if (wait > 0) {
+                /* A fast page can finish inside the cooldown. Recheck geometry
+                 * then, even if no new intersection or scroll event occurs. */
+                timer = window.setTimeout(() => {
+                    timer = 0;
+                    check();
+                }, Math.ceil(wait));
+                return;
+            }
+            done = true;
+            nextAllowed.current = performance.now() + Math.max(120, Number(coolDownMs) || 400);
+            loadRef.current?.();
+        };
+
+        const raf = requestAnimationFrame(() => {
+            root = getScrollRoot?.() || null;
+            if (typeof IntersectionObserver === 'function') {
+                const margin = rootMarginTopPx(rootMargin, root);
+                io = new IntersectionObserver(check, { root, rootMargin: `${margin}px`, threshold: 0 });
+                io.observe(el);
+            } else {
+                (root || window).addEventListener('scroll', check, { passive: true });
+            }
+            check();
         });
-        return () => cancelAnimationFrame(id);
-    }, [enabled, busy, armKey, rootMargin, stableGetRoot, tryLoad]);
+        return () => {
+            done = true;
+            cancelAnimationFrame(raf);
+            if (timer) window.clearTimeout(timer);
+            io?.disconnect();
+            (root || window).removeEventListener('scroll', check);
+        };
+    }, [enabled, busy, armKey, rootMargin, getScrollRoot, coolDownMs]);
 
     return sentinelRef;
 }

@@ -1,9 +1,8 @@
 import { getArboritoStore as store } from '../../../../../core/store-singleton.js';
 import { formatNostrTreeUrl, parseNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
-import { catalogTitlesSearchBlob } from '../../../../../shared/lib/catalog-titles.js';
-import { canonicalNetworkTreeUrlString, resolveActiveBranchId } from './sources-helpers.js';
+import { canonicalNetworkTreeUrlString, isBlockedNetworkSource, resolveActiveBranchId } from './sources-helpers.js';
 import { listingKind } from '../../sources-kind-ui.js';
-import { scoreSourcesMatch } from './sources-search-utils.js';
+import { scoreDirectoryMatch, scoreSourcesMatch } from './sources-search-utils.js';
 import {
     computeDirectoryRowState,
     directoryRowRankingPenalty,
@@ -36,7 +35,7 @@ export function collectBranchesTabItems(
     { scope, q, hidePlaylistMembers = false }
 ) {
     ctx._globalDirUiTruncated = false;
-    const q2 = String(q || '');
+    const q2 = String(q || '').trim();
     const items = [];
     const uiLang = String(store.state?.lang || '').toUpperCase();
     /* Search can still surface playlist members; empty Mis cursos list stays decluttered. */
@@ -83,6 +82,7 @@ export function collectBranchesTabItems(
 
     if (scope !== 'saved') {
         for (const t of branchesAll) {
+            if (scope === 'internet' && isBlockedNetworkSource(t)) continue;
             if (isPinnedActive(t?.id, t?.publishedNetworkUrl)) continue;
             const pubUrlRaw = String(t?.publishedNetworkUrl || '').trim();
             if (pubUrlRaw) {
@@ -130,6 +130,7 @@ export function collectBranchesTabItems(
     /* Mis cursos + Explorar: incluir cursos online que el usuario añadió (saved). */
     for (const s0 of communityAll) {
         if (String(s0?.contentKind || '').trim() === 'composed-tree') continue;
+        if (isBlockedNetworkSource(s0)) continue;
         const savedUrl = String(s0?.url || '').trim();
         const savedCanon = savedUrl ? canonicalNetworkTreeUrlString(savedUrl) : '';
         if (savedCanon) communityCanonUrls.add(savedCanon);
@@ -249,13 +250,7 @@ export function collectBranchesTabItems(
             if (shouldHideRowFromDirectory(r, metricsMap)) continue;
             /* Never score against ownerPub hex: random substring hits (e.g. "adb"
              * inside a pubkey) fake-match unrelated courses in Discover search. */
-            const s = scoreSourcesMatch(
-                q2,
-                catalogTitlesSearchBlob(r),
-                r?.shareCode,
-                r?.description,
-                r?.authorName
-            );
+            const s = scoreDirectoryMatch(q2, r);
             if (q2 && s <= 0) continue;
             const dirLangKeys = Array.isArray(r?.languages) ? r.languages : null;
             const hiddenPenalty = directoryRowRankingPenalty(stRow);

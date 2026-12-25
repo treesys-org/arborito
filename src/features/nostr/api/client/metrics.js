@@ -32,19 +32,28 @@ export const metricsMixin = {
             this._metricFeedCache = { at: now, vote: null, usage: null, fork: null };
         }
         const cache = this._metricFeedCache;
-        if (Array.isArray(cache[key])) return cache[key];
+        /* Ranking fans out across cards and usage windows. Share the pending
+         * request too, so the first page needs only one read per metric. */
+        if (cache[key]) return cache[key];
         const tag =
             key === 'vote' ? this.metricKindName('vote') : key === 'usage' ? this.metricKindName('usage') : this.metricKindName('fork');
-        const evs = await this._query(
+        const pending = this._query(
             {
                 kinds: [KIND_APP_SIGNED_PAYLOAD],
                 '#m': [tag],
                 limit: Math.min(8000, Math.max(200, Number(limit) || 8000)),
             },
             QUERY_MS_LONG
-        );
-        cache[key] = Array.isArray(evs) ? evs : [];
-        return cache[key];
+        ).then((events) => Array.isArray(events) ? events : []);
+        cache[key] = pending;
+        try {
+            const events = await pending;
+            cache[key] = events;
+            return events;
+        } catch (error) {
+            cache[key] = null;
+            throw error;
+        }
     },
 
     async putTreeUsagePing({ pair, ownerPub, universeId, dayKey = null }) {

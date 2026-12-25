@@ -49,14 +49,19 @@ export function catalogRowMatchesQuery(qRaw, row) {
      * diacritic-strip pass used for the trigram index so a search for
      * "algebra" matches a tree titled "Álgebra básica". A plain
      * `toLowerCase().includes()` here would miss every accented title. */
-    const q = catalogRowSearchText(qRaw);
-    if (!q) return true;
+    const raw = String(qRaw || '').trim();
+    if (!raw) return true;
+    const q = catalogRowSearchText(raw.replace(/^#/, ''));
+    if (!q) return false;
     const titlesBlob = catalogTitlesSearchBlob(row);
-    const description = String(row?.description || '');
+    const description = [row?.description, ...Object.values(row?.descriptions || {})].join(' ');
     const authorName = String(row?.authorName || '');
     const shareCode = String(row?.shareCode || '');
-    const hay = catalogRowSearchText(`${titlesBlob} ${description} ${authorName} ${shareCode}`);
-    return hay.includes(q);
+    const code = catalogRowSearchText(shareCode).replace(/\s/g, '');
+    if (code && code === q.replace(/\s/g, '')) return true;
+    return [titlesBlob, description, authorName, shareCode].some((field) =>
+        catalogRowSearchText(field).includes(q)
+    );
 }
 
 /** @param {string} text */
@@ -65,7 +70,7 @@ export function catalogRowSearchText(text) {
         .toLowerCase()
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, ' ')
+        .replace(/[^\p{L}\p{N}+#]+/gu, ' ')
         .trim();
 }
 

@@ -20,6 +20,7 @@ import {
     downloadAndCacheGame,
     removeOfflineGameBundle,
 } from '../api/game-offline-cache.js';
+import { canSaveArcadeOfflineCopy } from '../../learning/api/electron-bridge.js';
 import { DockModalShell } from '../../../app/components/ModalShell.jsx';
 import { DockHubPanelEmbed } from '../../../shared/ui/DockHubPanelEmbed.jsx';
 import { useDockHubEmbedClose } from '../../../shared/ui/DockHubEmbedContext.jsx';
@@ -341,7 +342,7 @@ export function ModalArcade({ embed, dockEmbed = false, dockEmbedActive = false 
             gameEntryUrl: selectedGame.path,
             gameVersion: selectedGame.version || '',
             offlineGameId: String(selectedGame.id),
-            playOffline: userStore.isGameOffline(selectedGame.id),
+            playOffline: canSaveArcadeOfflineCopy() && userStore.isGameOffline(selectedGame.id),
             returnArcade: buildArcadeReturnContext({
                 dockEmbed: dockEmbed || modal?.dockUi,
                 activeTab,
@@ -368,6 +369,7 @@ export function ModalArcade({ embed, dockEmbed = false, dockEmbedActive = false 
     const toggleOffline = useCallback(
         async (gameId) => {
             if (!gameId || offlineDownloading[gameId]) return;
+            if (!canSaveArcadeOfflineCopy()) return;
             const enabled = userStore.isGameOffline(gameId);
 
             if (enabled) {

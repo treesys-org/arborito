@@ -3,7 +3,7 @@
  */
 import { downloadGameBundle } from './game-bundle.js';
 import { pinJsdelivrGitHubUrl } from './arcade-games-cdn.js';
-import { isElectronDesktop } from '../../learning/api/electron-bridge.js';
+import { canSaveArcadeOfflineCopy, isElectronDesktop } from '../../learning/api/electron-bridge.js';
 
 /** In-memory cache so replaying the same cartridge in one session is instant. */
 const sessionBundleCache = new Map();
@@ -91,7 +91,7 @@ function attachGameVersion(bundle, gameVersion) {
 
 /** @param {string} gameId @param {string} entryUrl @param {{ gameVersion?: string }} [opts] */
 export async function downloadAndCacheGame(gameId, entryUrl, opts = {}) {
-    if (!isElectronDesktop()) {
+    if (!canSaveArcadeOfflineCopy()) {
         throw new Error('Offline games require the desktop app.');
     }
     const baseUrl = String(entryUrl || '').split('?')[0];
@@ -118,7 +118,7 @@ export async function fetchGameBundleForPlay(gameId, entryUrl, opts = {}) {
     if (!baseUrl) throw new Error('Missing game URL');
     const catalogVersion = opts.gameVersion || '';
 
-    if (opts.playOffline) {
+    if (opts.playOffline && isElectronDesktop()) {
         const cached = await getOfflineGameBundle(gameId);
         if (cached?.files?.[baseUrl] && !bundleIsStale(gameId, baseUrl, cached, catalogVersion)) {
             return cached;

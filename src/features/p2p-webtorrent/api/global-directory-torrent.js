@@ -1,3 +1,4 @@
+import { catalogRowMatchesQuery } from '../../nostr/api/directory-trigram-index.js';
 import { GLOBAL_DIRECTORY_TORRENT_MAX_ENTRIES } from './directory-index-config.js';
 import { normalizeNostrRelayUrls } from '../../nostr/api/nostr-relays-runtime.js';
 import { isNostrTreeMaintainerBlocked } from '../../nostr/api/maintainer-nostr-tree-blocklist.js';
@@ -197,27 +198,6 @@ export function mergeNostrAndTorrentDirectoryRows(nostrRows, torrentRows) {
 }
 
 /**
- * @param {string} qRaw
- * @param {{ title?: string, description?: string, authorName?: string }} row
- */
-function directoryRowMatchesQuery(qRaw, row) {
-    const q = String(qRaw || '').trim().toLowerCase();
-    if (!q) return true;
-    const title = String(row?.title || '').trim();
-    const titlesBlob =
-        row?.titles && typeof row.titles === 'object'
-            ? Object.values(row.titles)
-                  .map((v) => String(v || '').trim())
-                  .filter(Boolean)
-                  .join('\n')
-            : '';
-    const description = String(row?.description || '').trim();
-    const authorName = String(row?.authorName || '').trim();
-    const hay = `${title}\n${titlesBlob}\n${description}\n${authorName}`.toLowerCase();
-    return hay.includes(q);
-}
-
-/**
  * Normalises a torrent JSON entry into a directory row (same shape as Nostr rows).
  * @param {unknown} e
  * @returns {{ ownerPub: string, universeId: string, title: string, shareCode: string, updatedAt: string, description?: string, authorName?: string, titles?: Record<string, string> }|null}
@@ -296,7 +276,7 @@ function rowsFromGlobalDirectoryJsonText(text, qRaw) {
         const row = normalizeTorrentEntry(entries[i]);
         if (!row) continue;
         if (isNostrTreeMaintainerBlocked(row.ownerPub, row.universeId)) continue;
-        if (!directoryRowMatchesQuery(q, row)) continue;
+        if (!catalogRowMatchesQuery(q, row)) continue;
         out.push(row);
     }
     return out;

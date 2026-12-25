@@ -1,11 +1,11 @@
 /** Branches tab list + filters in sources modal. */
-import { useCallback, useDeferredValue, useEffect, useMemo, useState, startTransition } from 'react';
+import { useCallback, useDeferredValue, useLayoutEffect, useMemo, useState, startTransition } from 'react';
 import { DEMO_BRANCH_ID, DEMO_BRANCH_UNIVERSE } from '../../../../core/demo/arborito-demo-ids.js';
 import { shouldShowMobileUI } from '../../../../shared/ui/breakpoints.js';
 import { useSources } from '../../hooks/useSources.js';
 import { isPublishedResourceOwner } from '../../../publishing/api/published-owner.js';
 import { parseNostrTreeUrl } from '../../../nostr/api/nostr-refs.js';
-import { findCommunitySourceByUrl } from '../../api/modals/logic/sources-helpers.js';
+import { findCommunitySourceByUrl, isBlockedNetworkSource } from '../../api/modals/logic/sources-helpers.js';
 import { SourcesBranchRow } from './SourcesBranchRow.jsx';
 import { SourcesSavedRow } from './SourcesSavedRow.jsx';
 import { SourcesInternetRow } from './SourcesInternetRow.jsx';
@@ -175,7 +175,7 @@ export function SourcesBranchesPanel({
         () => resolveActiveBranchPin(state, activeSource, userStore),
         [state, activeSource, userStore]
     );
-    const activePinForQuery = useMemo(() => {
+    const matchingPin = useMemo(() => {
         if (!activePin) return null;
         if (activePin.kind === 'branch') {
             const b = activePin.branch;
@@ -187,12 +187,15 @@ export function SourcesBranchesPanel({
         }
         return activePin;
     }, [activePin, q]);
+    const activePinForQuery = isBlockedNetworkSource(
+        matchingPin?.source || (listMainTab === 'explore' && matchingPin?.branch)
+    ) ? null : matchingPin;
     const activePlaylistPin = useMemo(() => {
         if (listMainTab !== 'mine' && listMainTab !== 'explore') return null;
         if (kindFilter === 'branch') return null;
         return resolveActiveComposedTreePin(state, activeSource, userStore);
     }, [listMainTab, kindFilter, state, activeSource, userStore]);
-    const activePlaylistPinForQuery = useMemo(() => {
+    const matchingPlaylist = useMemo(() => {
         if (!activePlaylistPin) return null;
         if (activePlaylistPin.kind === 'device') {
             const t = activePlaylistPin.tree;
@@ -204,10 +207,17 @@ export function SourcesBranchesPanel({
         }
         return activePlaylistPin;
     }, [activePlaylistPin, q]);
+    const activePlaylistPinForQuery = isBlockedNetworkSource(
+        matchingPlaylist?.source || (listMainTab === 'explore' && matchingPlaylist?.tree)
+    ) ? null : matchingPlaylist;
     const pageSize = shouldShowMobileUI() ? 12 : 24;
     const pagKey = `${listScope}|${q}|${dirFilter}|${kindFilter}|${listMainTab}`;
     const [shown, setShown] = useState(pageSize);
-    useEffect(() => {
+    useLayoutEffect(() => {
+        /* A new query starts at the top. Appending a relay batch must leave
+         * the reader's position alone. */
+        const root = document.getElementById('tab-content-scroll');
+        if (root) root.scrollTop = 0;
         setShown(pageSize);
     }, [pagKey, pageSize]);
     const visible = items.slice(0, Math.max(pageSize, shown));

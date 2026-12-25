@@ -6,10 +6,10 @@
 /** Max rows per snapshot (`recent` / `top`) written by the aggregator and read by clients. */
 export const DIRECTORY_INDEX_SNAPSHOT_CAP = 800;
 
-/**
- * First Discover fetch size, and how many more rows each “Show more” catalog
- * bump requests. The list UI pages locally (12/24); this is the network page.
- */
+/** One desktop or two mobile viewports before starting the next network page. */
+export const DIRECTORY_CLIENT_FIRST_PAGE = 24;
+
+/** Subsequent network pages. The list reveals these locally in groups of 12/24. */
 export const DIRECTORY_CLIENT_FETCH_PAGE = 48;
 
 /**

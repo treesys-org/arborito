@@ -1,10 +1,14 @@
-/** True when running inside the Electron desktop app (not plain browser). */
+/** True when running inside the Arborito Electron app (preload bridge present). */
 export function isElectronDesktop() {
     if (typeof window === 'undefined') return false;
-    const ua = String(navigator.userAgent || '');
-    if (/\bElectron\//i.test(ua) || /\belectron\b/i.test(ua)) return true;
     const e = window.arboritoElectron;
     return !!(e && (e.llamacpp || e.sageVoice || e.fetchUrl || e.resolveAsset || e.userData || e.openExternalUrl || e.openExternalUrlSync || e.saveExportFile || e.appUpdate));
+}
+
+/** True when the desktop app can store Arcade cartridges on disk. */
+export function canSaveArcadeOfflineCopy() {
+    if (typeof window === 'undefined') return false;
+    return typeof window.arboritoElectron?.userData?.offlineGamePut === 'function';
 }
 
 /**

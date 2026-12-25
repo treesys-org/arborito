@@ -137,7 +137,10 @@ export async function refreshMaintainerNostrTreeBlocklist(opts = {}) {
                 .filter((row) => row.ownerPub && row.universeId)
                 .slice(0, MAX_REMOTE_ENTRIES);
             writeCachedRemote(pairs);
-            rebuildFromEmbeddedAndCache();
+            /* The active tab must enforce new blocks even if storage is unavailable. */
+            _blocked.clear();
+            addPairs(blocklistJson);
+            addPairs(pairs);
             _lastFetchAt = Date.now();
             return true;
         } catch (e) {

@@ -308,16 +308,12 @@ export const directoryMixin = {
         /* No header intel → keep catalog (slow / empty relays). At scale the
          * header sample is tiny vs millions of listings — unknown must stay. */
         if (!known.size) return rows;
-        const filtered = rows.filter((r) => {
+        return rows.filter((r) => {
             const k = `${String(r.ownerPub || '')}/${String(r.universeId || '')}`;
             if (!known.has(k)) return true;
             /* Newest header is revoked / empty → drop (dead playlist or course). */
             return live.has(k);
         });
-        /* A sample that condemns every visible row is incomplete intel.
-         * It must not blank Explore after the catalog already painted. */
-        if (!filtered.length) return rows;
-        return filtered;
     },
 
     async _publishedBundleStateCached() {

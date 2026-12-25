@@ -281,7 +281,7 @@ export async function runPublishAction(ctx, action, fields = {}) {
         ctx.setGlobalDirFilter(filter);
         void applyGlobalDirectorySortAndMetrics(
             { ...ctx.directoryState(), globalDirFilter: filter },
-            ctx.directorySetters(),
+            ctx.directorySetters,
             { onUpdate: ctx.bump }
         );
         return true;

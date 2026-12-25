@@ -1,5 +1,5 @@
 import { ChromeEmoji } from '../../../app/components/ChromeEmoji.jsx';
-import { isElectronDesktop } from '../../learning/api/electron-bridge.js';
+import { canSaveArcadeOfflineCopy } from '../../learning/api/electron-bridge.js';
 import { SourcesVoteGroup } from '../../sources/modals/components/SourcesRowChrome.jsx';
 import { localizedArcadeGameName, localizedArcadeGameDescription } from '../api/arcade-game-display.js';
 
@@ -77,7 +77,7 @@ export function ArcadeCard({
                         })
                     }
                 />
-                {isElectronDesktop() ? (
+                {canSaveArcadeOfflineCopy() ? (
                     <label className="flex flex-col items-center gap-1 shrink-0 cursor-pointer">
                         <span
                             className={`text-[9px] font-bold text-sky-500 uppercase tracking-wide leading-none${downloading ? ' animate-pulse' : ''}`}

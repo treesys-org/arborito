@@ -8,6 +8,7 @@ import {
     DIRECTORY_CLIENT_CRAWL_MAX_EVENTS,
     DIRECTORY_CLIENT_CRAWL_PAGE_SIZE,
     DIRECTORY_CLIENT_FETCH_PAGE,
+    DIRECTORY_CLIENT_FETCH_MAX,
     getConfiguredDirectoryIndexPublishers,
 } from '../../../p2p-webtorrent/api/directory-index-config.js';
 import {
@@ -52,292 +53,78 @@ export const directoryListMixin = {
         );
     },
 
-    /**
-     * Snapshot / torrent mirrors can lag behind owner delist replaceables.
-     * Probe live kind-30100 rows by `d` tag and return keys whose newest body is delisted.
-     * Missing relay answers do not tombstone (incomplete intel must not empty Discover).
-     * @param {object[]} rows
-     * @returns {Promise<Set<string>>}
-     */
-    async _collectLiveDirectoryDelistKeys(rows) {
-        /** @type {Set<string>} */
-        const delisted = new Set();
-        const list = Array.isArray(rows) ? rows : [];
-        if (!list.length) return delisted;
-
-        /** @type {{ key: string, ownerPub: string, d: string }[]} */
-        const targets = [];
-        const seen = new Set();
-        for (const r of list) {
-            const ownerPub = String(r?.ownerPub || '').trim();
-            const universeId = String(r?.universeId || '').trim();
-            const key = directoryRowKey(ownerPub, universeId);
-            if (!ownerPub || !universeId || !key || key === '/' || seen.has(key)) continue;
-            seen.add(key);
-            targets.push({ key, ownerPub, d: directoryDTag(ownerPub, universeId) });
-        }
-        if (!targets.length) return delisted;
-
-        const BATCH = 24;
-        const relays = typeof this._relays === 'function' ? this._relays() : [];
-        for (let i = 0; i < targets.length; i += BATCH) {
-            const batch = targets.slice(i, i + BATCH);
-            const dTags = batch.map((t) => t.d);
-            /* `#d` alone. A second filter field makes public relays (nos.lol
-             * and others) answer with nothing, so a course removed from
-             * Explore stays in search. The d tag already names the owner. */
-            const filter = {
-                kinds: [KIND_TREE_DIRECTORY],
-                '#d': dTags,
-                limit: Math.min(200, Math.max(batch.length * 4, 40)),
-            };
-            let evs = [];
-            try {
-                if (relays.length && typeof this._queryRelayDirect === 'function') {
-                    const pages = await Promise.all(
-                        relays.map((relay) =>
-                            this._queryRelayDirect(relay, filter, QUERY_MS).catch(() => [])
-                        )
-                    );
-                    evs = pages.flat();
-                } else {
-                    evs = await this._query(filter, QUERY_MS);
-                }
-            } catch {
-                evs = [];
-            }
-            /** @type {Map<string, object>} */
-            const newestBody = new Map();
-            for (const { body } of this._latestTreeDirectoryRowsFromEvents(evs || [])) {
-                const k = directoryRowKey(body?.ownerPub, body?.universeId);
-                if (k && k !== '/') newestBody.set(k, body);
-            }
-            for (const t of batch) {
-                const body = newestBody.get(t.key);
-                if (body && body.delisted === true) delisted.add(t.key);
-            }
-        }
-        return delisted;
-    },
-
-    /**
-     * Remove tombstoned keys from a working list + seen set; remember for mirror merges.
-     * @param {object[]} rows
-     * @param {Set<string>} seen
-     * @param {Set<string>} delistedKeys
-     * @returns {object[]}
-     */
-    _purgeDirectoryDelistKeys(rows, seen, delistedKeys) {
-        if (!(delistedKeys instanceof Set) || !delistedKeys.size) return rows;
-        for (const k of delistedKeys) {
-            seen?.delete?.(k);
-            this._lastDirectoryTombstoneKeys?.add?.(k);
-        }
-        return rows.filter((r) => {
-            const k = directoryRowKey(r?.ownerPub, r?.universeId);
-            return !k || !delistedKeys.has(k);
-        });
-    },
-
     async listGlobalTreeDirectoryEntriesOnce(opts = {}) {
-        const limit = Math.max(1, Math.min(800, Number(opts.limit) || 120));
-        const q = String(opts.query || '').trim();
-        const qLower = q.toLowerCase();
-        /** Keys confirmed delisted live — mirrors must not re-inject them. */
-        this._lastDirectoryTombstoneKeys = new Set();
-        const onPartial = typeof opts.onPartial === 'function' ? opts.onPartial : null;
-        const emitPartial = (rows) => {
-            if (!onPartial || !rows.length) return;
-            try {
-                onPartial(this._filterMaintainerBlockedDirectoryRows(rows).slice(0, limit));
-            } catch {
-                /* UI partial paint must not abort the listing. */
+        const limit = Math.max(1, Math.min(DIRECTORY_CLIENT_FETCH_MAX, Number(opts.limit) || 120));
+        const query = String(opts.query || '').trim();
+        /* Prewarm, account restore and Explore can run at the same time. */
+        const delistedKeys = opts.delistedKeys || new Set();
+        const isCurrent = opts.isCurrent || (() => true);
+        const previous = opts.excludeKeys || new Set();
+        const windowLimit = Math.min(DIRECTORY_CLIENT_FETCH_MAX, limit + previous.size);
+        const merged = new Map();
+        const visible = () => this._filterMaintainerBlockedDirectoryRows([...merged.values()])
+            .filter((r) => !delistedKeys.has(directoryRowKey(r.ownerPub, r.universeId)) &&
+                !this._isKnownDeadDirectoryKey(r.ownerPub, r.universeId))
+            .slice(0, limit);
+        const append = (rows) => {
+            if (!isCurrent()) return;
+            for (const row of rows) {
+                const key = directoryRowKey(row.ownerPub, row.universeId);
+                if (previous.has(key) || delistedKeys.has(key) || isNostrTreeMaintainerBlocked(row.ownerPub, row.universeId)) continue;
+                merged.set(key, row);
             }
+            opts.onPartial?.(visible());
         };
-        /*
-         * Bundle-header warm used to gate the whole list (QUERY_MS_LONG) even when
-         * snapshots were empty — Discover waited seconds before the first crawl
-         * REQ. Defer warm to a microtask so the first crawl page claims query
-         * slots first; `_isKnownDeadDirectoryKey` starts filtering as the cache
-         * lands, and Discover still runs `_filterDirectoryRowsWithPublishedBundle`
-         * once at the end. Incomplete intel must not empty / delay the catalog.
-         */
-        queueMicrotask(() => {
-            void this._publishedBundleStateCached().catch(() => null);
-        });
-        const indexed = await this._mergeDirectoryRowsFromSnapshots(limit, qLower);
-        let merged = this._filterMaintainerBlockedDirectoryRows(
-            indexed.filter((r) => !this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId))
-        );
-        /** @type {Set<string>} */
-        const seen = new Set(
-            merged.map((r) => directoryRowKey(r.ownerPub, r.universeId)).filter(Boolean)
-        );
-        /*
-         * Snapshots / shards can retain a pre-delist meta until the aggregator
-         * rebuilds. Crawl used to `excludeKeys: seen`, so a full snapshot never
-         * learned about newer delist replaceables — ghosts stayed in Discover.
-         * Reconcile before the first paint so delisted rows never flash.
-         */
-        if (merged.length) {
-            try {
-                const snapDelists = await this._collectLiveDirectoryDelistKeys(merged);
-                if (snapDelists.size) {
-                    merged = this._purgeDirectoryDelistKeys(merged, seen, snapDelists);
-                }
-            } catch {
-                /* relay probe failed — keep snapshot rows; crawl may still help */
-            }
-        }
 
-        /*
-         * Kind 30100's newest events are not the whole catalog: other apps
-         * publish the same kind, and a short unfiltered crawl stops before
-         * any Arborito row. Bundle headers paint courses that are online,
-         * including older publishes that never got `t=arborito`. That window
-         * is only the newest headers — new courses fill it — so the tagged
-         * crawl below still runs and fills whatever the header page missed.
-         */
-        /** @type {Set<string>} */
-        const headerKeySet = new Set();
-        const applyHeaderRows = (headerRows) => {
-            if (headerKeySet.size) {
-                merged = merged.filter((r) => {
-                    const k = directoryRowKey(r?.ownerPub, r?.universeId);
-                    return !k || !headerKeySet.has(k);
-                });
-                for (const k of headerKeySet) seen.delete(k);
-                headerKeySet.clear();
-            }
-            for (const r of this._filterMaintainerBlockedDirectoryRows(headerRows)) {
-                if (q && !catalogRowMatchesQuery(q, r)) continue;
-                if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                const k = directoryRowKey(r.ownerPub, r.universeId);
-                if (!k || seen.has(k)) continue;
-                seen.add(k);
-                headerKeySet.add(k);
-                merged.push(r);
-            }
-            emitPartial(merged);
+        const options = { query, limit, isCurrent, delistedKeys, excludeKeys: previous };
+        /* Once code claims run out, overlap the tagged search with historical
+         * headers. Neither source may publish a card before reconciliation. */
+        let fallback;
+        const startFallback = () => {
+            const remaining = limit - visible().length;
+            if (fallback || !isCurrent() || remaining <= 0) return;
+            const excludeKeys = new Set([...previous, ...merged.keys(), ...delistedKeys]);
+            const crawlDelists = new Set();
+            const tagged = query.length >= 3
+                ? this.searchGlobalDirectoryByTrigrams({ query, limit: windowLimit, excludeKeys })
+                : Promise.resolve([]);
+            const crawl = this._traverseGlobalDirectoryEntries({
+                query, limit: remaining, excludeKeys, isCurrent, delistedKeys: crawlDelists,
+            });
+            fallback = Promise.all([tagged.catch(() => []), crawl.catch(() => [])])
+                .then(([hits, rows]) => ({ candidates: [...hits, ...rows], crawlDelists }));
         };
-        try {
-            const headerRows = await this._listCatalogRowsFromBundleHeaders({
-                limit,
-                onPartial: applyHeaderRows,
-            });
-            applyHeaderRows(headerRows);
-        } catch {
-            /* header bridge is best-effort; the tagged crawl still runs */
+        /* Headers, share codes and cached indexes are addresses, not listings.
+         * Resolve public cards before painting, including on partial results. */
+        const headers = this._listCatalogRowsFromBundleHeaders({
+            ...options, onPartial: append, onNeedMore: startFallback,
+        })
+            .catch(() => []);
+        const indexed = await this._mergeDirectoryRowsFromSnapshots(windowLimit, query).catch(() => []);
+        if (indexed.length && isCurrent()) {
+            append(await this._hydrateCatalogRowsFromDirectory(indexed, options));
         }
-        /* Snapshot index is the fast path — paint Discover before crawl/trigram. */
-        emitPartial(merged);
+        append(await headers);
+        if (!isCurrent()) return [];
 
-        /** @type {Set<string>} */
-        const crawlDelists = new Set();
-
-        if (q.length >= 3) {
-            let tagRows = await this.searchGlobalDirectoryByTrigrams({
-                query: q,
-                limit,
-                excludeKeys: seen,
-            });
-            /*
-             * `#t` hits come from whichever relay still stores the tagged listing.
-             * The owner's delist replaceable carries no `t` tags and may only have
-             * reached other relays, so the trigram path alone resurrects retired
-             * courses. Reconcile by `d` tag like snapshots and crawl pages do.
-             */
-            if (tagRows.length) {
-                try {
-                    const triDelists = await this._collectLiveDirectoryDelistKeys(tagRows);
-                    if (triDelists.size) {
-                        tagRows = this._purgeDirectoryDelistKeys(tagRows, seen, triDelists);
-                        if (Array.isArray(this._trigramSearchCacheRows)) {
-                            this._trigramSearchCacheRows = this._trigramSearchCacheRows.filter(
-                                (r) => !triDelists.has(directoryRowKey(r?.ownerPub, r?.universeId))
-                            );
-                        }
-                    }
-                } catch {
-                    /* relay probe failed — keep tagged rows; bundle filter still runs */
-                }
+        startFallback();
+        if (fallback) {
+            const { candidates, crawlDelists } = await fallback;
+            if (!isCurrent()) return [];
+            for (const key of crawlDelists) delistedKeys.add(key);
+            const missing = new Map();
+            for (const r of candidates) {
+                const key = directoryRowKey(r.ownerPub, r.universeId);
+                if (!merged.has(key)) missing.set(key, r);
             }
-            for (const r of this._filterMaintainerBlockedDirectoryRows(tagRows)) {
-                if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                const k = directoryRowKey(r.ownerPub, r.universeId);
-                if (!seen.has(k)) {
-                    seen.add(k);
-                    merged.push(r);
-                }
+            const remaining = limit - visible().length;
+            if (remaining > 0 && missing.size) {
+                append(await this._hydrateCatalogRowsFromDirectory([...missing.values()], {
+                    ...options, limit: remaining, onPartial: append,
+                }));
             }
-            emitPartial(merged);
-            /* Some relays ignore or fail multi-tag filters (`#t` + `#app`).
-             * When trigram search is thin, fall back to the bounded crawl and
-             * match titles client-side so listings do not vanish on search. */
-            if (merged.length < limit) {
-                const need = limit - merged.length;
-                const rest = await this._traverseGlobalDirectoryEntries({
-                    limit: need,
-                    query: q,
-                    excludeKeys: seen,
-                    delistedKeys: crawlDelists,
-                    onPartial: (pageRows) => {
-                        for (const r of this._filterMaintainerBlockedDirectoryRows(pageRows)) {
-                            if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                            const k = directoryRowKey(r.ownerPub, r.universeId);
-                            if (seen.has(k)) continue;
-                            seen.add(k);
-                            merged.push(r);
-                        }
-                        emitPartial(merged);
-                    },
-                });
-                for (const r of this._filterMaintainerBlockedDirectoryRows(rest)) {
-                    if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                    const k = directoryRowKey(r.ownerPub, r.universeId);
-                    if (seen.has(k)) continue;
-                    seen.add(k);
-                    merged.push(r);
-                }
-                if (crawlDelists.size) {
-                    merged = this._purgeDirectoryDelistKeys(merged, seen, crawlDelists);
-                }
-                emitPartial(merged);
-            }
-        } else if (merged.length < limit) {
-            const need = limit - merged.length;
-            const rest = await this._traverseGlobalDirectoryEntries({
-                limit: need,
-                query: qLower,
-                excludeKeys: seen,
-                delistedKeys: crawlDelists,
-                onPartial: (pageRows) => {
-                    const batch = [...merged];
-                    for (const r of this._filterMaintainerBlockedDirectoryRows(pageRows)) {
-                        if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                        const k = directoryRowKey(r.ownerPub, r.universeId);
-                        if (seen.has(k)) continue;
-                        seen.add(k);
-                        batch.push(r);
-                    }
-                    merged = batch;
-                    emitPartial(merged);
-                },
-            });
-            for (const r of this._filterMaintainerBlockedDirectoryRows(rest)) {
-                if (this._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)) continue;
-                const k = directoryRowKey(r.ownerPub, r.universeId);
-                if (seen.has(k)) continue;
-                seen.add(k);
-                merged.push(r);
-            }
-            if (crawlDelists.size) {
-                merged = this._purgeDirectoryDelistKeys(merged, seen, crawlDelists);
-            }
-            emitPartial(merged);
         }
-
-        return this._filterMaintainerBlockedDirectoryRows(merged).slice(0, limit);
+        return visible();
     },
 
     /** @param {{ limit?: number, onPartial?: (rows: object[]) => void }} [opts] */
@@ -358,7 +145,7 @@ export const directoryListMixin = {
      * @param {{ query?: string, limit?: number, excludeKeys?: Set<string> }} [opts]
      */
     async searchGlobalDirectoryByTrigrams(opts = {}) {
-        const limit = Math.max(1, Math.min(800, Number(opts.limit) || 120));
+        const limit = Math.max(1, Math.min(DIRECTORY_CLIENT_FETCH_MAX, Number(opts.limit) || 120));
         const q = String(opts.query || '').trim();
         if (q.length < 3) return [];
         const excludeKeys = opts.excludeKeys instanceof Set ? opts.excludeKeys : new Set();
@@ -512,18 +299,6 @@ export const directoryListMixin = {
         };
         const recent = await sanitize(recentSnap);
         const top = await sanitize(topSnap);
-            const matches = (meta) => {
-            if (!q) return true;
-            const title = String(meta.title || '').trim();
-            const titlesBlob = meta.titles && typeof meta.titles === 'object'
-                ? Object.values(meta.titles).map((v) => String(v || '').trim()).filter(Boolean).join('\n')
-                : '';
-            const description = String(meta.description || '').trim();
-            const authorName = String(meta.authorName || '').trim();
-            const shareCode = String(meta.shareCode || '').trim();
-            const hay = `${title}\n${titlesBlob}\n${description}\n${authorName}\n${shareCode}`.toLowerCase();
-            return hay.includes(q);
-        };
         const seen = new Set();
         /** @type {{ ownerPub: string, universeId: string, title: string, shareCode: string, updatedAt: string, description?: string, authorName?: string }[]} */
         const rows = [];
@@ -534,7 +309,7 @@ export const directoryListMixin = {
             const key = `${ownerPub}/${universeId}`;
             if (!ownerPub || !universeId || seen.has(key)) return;
             if (isNostrTreeMaintainerBlocked(ownerPub, universeId)) return;
-            if (!matches(meta)) return;
+            if (!catalogRowMatchesQuery(q, meta)) return;
             seen.add(key);
             const snapRelays =
                 Array.isArray(meta.recommendedRelays) ? normalizeNostrRelayUrls(meta.recommendedRelays) : [];
@@ -609,6 +384,7 @@ export const directoryListMixin = {
         /** @type {Map<string, { ev: import('core.js').Event, body: object }>} */
         const best = new Map();
         for (const ev of evs) {
+            if (ev.kind !== KIND_TREE_DIRECTORY) continue;
             let body;
             try {
                 body = JSON.parse(ev.content || 'null');
@@ -619,7 +395,8 @@ export const directoryListMixin = {
             if (String(body.kind) !== 'tree_directory_v2') continue;
             const ownerPub = String(body.ownerPub || '');
             const universeId = String(body.universeId || '');
-            if (!ownerPub || !universeId) continue;
+            if (!ownerPub || !universeId || ev.pubkey !== ownerPub) continue;
+            if (!ev.tags?.some((t) => t[0] === 'd' && t[1] === directoryDTag(ownerPub, universeId))) continue;
             const key = `${ownerPub}/${universeId}`;
             const ca = Number(ev.created_at) || 0;
             const prev = best.get(key);
@@ -645,7 +422,7 @@ export const directoryListMixin = {
      * snapshot index + `#t` / share-code search — not an unbounded client crawl.
      */
     async _traverseGlobalDirectoryEntries(opts) {
-        const limit = Math.max(1, Math.min(800, Number(opts.limit) || 120));
+        const limit = Math.max(1, Math.min(DIRECTORY_CLIENT_FETCH_MAX, Number(opts.limit) || 120));
         const q = String(opts.query || '').trim().toLowerCase();
         const excludeKeys = opts.excludeKeys instanceof Set ? opts.excludeKeys : new Set();
         /** Optional out-set: newest directory body for a key is `delisted: true`. */
@@ -666,11 +443,9 @@ export const directoryListMixin = {
          */
         const FIRST_WAIT_MS = Math.min(QUERY_MS, 3500);
         const NEXT_WAIT_MS = QUERY_MS;
-        const maxPagesPerRelay = Math.ceil(maxEvents / 1) + 2;
+        const maxPagesPerRelay = Math.ceil(maxEvents / widenPage) + 2;
 
-        /* Invalidate older Discover crawls still finishing after an early exit. */
-        const crawlGen = (this._directoryCrawlGen = (this._directoryCrawlGen || 0) + 1);
-        const crawlCurrent = () => this._directoryCrawlGen === crawlGen;
+        const crawlCurrent = opts.isCurrent || (() => true);
 
         const noteDelistBody = (body) => {
             if (!delistedKeys || !body || body.delisted !== true) return;
@@ -711,6 +486,8 @@ export const directoryListMixin = {
             let n = 0;
             for (const { body } of best.values()) {
                 if (!body || body.delisted === true) continue;
+                if (excludeKeys.has(directoryRowKey(body.ownerPub, body.universeId))) continue;
+                if (isNostrTreeMaintainerBlocked(body.ownerPub, body.universeId)) continue;
                 if (this._isKnownDeadDirectoryKey(body.ownerPub, body.universeId)) continue;
                 n += 1;
             }
@@ -755,7 +532,7 @@ export const directoryListMixin = {
                 const key = directoryRowKey(String(body?.ownerPub || ''), String(body?.universeId || ''));
                 if (!key || excludeKeys.has(key) || emittedKeys.has(key)) continue;
                 if (this._isKnownDeadDirectoryKey(body?.ownerPub, body?.universeId)) continue;
-                if (body?.delisted === true) continue;
+                if (body?.delisted === true || isNostrTreeMaintainerBlocked(body.ownerPub, body.universeId)) continue;
                 const row = await this._directoryRowFromVerifiedEvent(ev, body);
                 if (!crawlCurrent()) return;
                 if (!row) continue;
@@ -811,18 +588,18 @@ export const directoryListMixin = {
                  * counter when events repeat without new keys.
                  */
                 if (!evs.length) exhausted.add(relay);
-                let oldest = until;
+                let oldest = Infinity;
                 for (const ev of evs) {
                     const ca = Number(ev.created_at) || 0;
-                    if (ca && ca < oldest) oldest = ca;
+                    if (ca > 0 && ca <= until && ca < oldest) oldest = ca;
                     const id = String(ev?.id || '');
                     if (id && !seenEventIds.has(id)) {
                         seenEventIds.add(id);
                         fetched += 1;
                     }
                 }
-                if (oldest <= oldestAllowed) exhausted.add(relay);
-                if (evs.length) untilByRelay.set(relay, Math.max(oldestAllowed, oldest - 1));
+                if (oldest <= oldestAllowed || !Number.isFinite(oldest)) exhausted.add(relay);
+                else untilByRelay.set(relay, oldest - 1);
                 for (const item of this._latestTreeDirectoryRowsFromEvents(evs)) {
                     const key = `${String(item.body.ownerPub || '')}/${String(item.body.universeId || '')}`;
                     const prev = best.get(key);
@@ -859,6 +636,7 @@ export const directoryListMixin = {
 
         /** @param {number} page 1-based */
         const budgetForPage = (page) => {
+            if (!onPartial) return page === 1 ? widenPage : pageSize;
             if (page === 1) return 1;
             if (page === 2) return Math.min(8, widenPage);
             if (page === 3) return widenPage;
@@ -871,8 +649,6 @@ export const directoryListMixin = {
          * @param {string} relay
          */
         const crawlRelay = async (relay) => {
-            let stagnant = 0;
-            let prevLiveForRelay = 0;
             for (let page = 1; page <= maxPagesPerRelay; page += 1) {
                 if (shouldStop() || exhausted.has(relay) || !crawlCurrent()) break;
                 const budget = Math.min(budgetForPage(page), Math.max(0, maxEvents - fetched));
@@ -889,25 +665,15 @@ export const directoryListMixin = {
                     page === 1 ? FIRST_WAIT_MS : NEXT_WAIT_MS
                 );
                 if (!crawlCurrent()) break;
-                const beforeKeys = best.size;
                 await mergeRelayPage({
                     relay,
                     until,
                     evs: Array.isArray(evs) ? evs : [],
                 });
                 if (shouldStop() || exhausted.has(relay) || !crawlCurrent()) break;
-                const live = liveUniqueCount();
-                if (live <= prevLiveForRelay && best.size <= beforeKeys) {
-                    stagnant += 1;
-                } else {
-                    stagnant = 0;
-                }
-                prevLiveForRelay = live;
-                /* This peer has nothing new — leave the race; others keep going. */
-                if (page >= 2 && stagnant >= 2) {
-                    exhausted.add(relay);
-                    break;
-                }
+                /* Pages already shown, or also returned by another peer, still
+                 * advance this relay toward the next unseen course. */
+                if (untilByRelay.get(relay) >= until) break;
             }
             exhausted.add(relay);
         };

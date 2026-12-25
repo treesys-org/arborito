@@ -27,7 +27,8 @@ export function bundleHeaderIdentity(ev) {
             universeId = rest.slice(sep + 1);
         }
     }
-    if (!ownerPub || !universeId) return null;
+    if (!ownerPub || !universeId || (ev.pubkey && ev.pubkey !== ownerPub)) return null;
+    if (d !== `${HEADER_PREFIX}${ownerPub}:${universeId}`) return null;
     return { ownerPub, universeId };
 }
 

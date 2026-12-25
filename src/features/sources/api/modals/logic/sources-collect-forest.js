@@ -2,10 +2,9 @@ import { getArboritoStore as store } from '../../../../../core/store-singleton.j
 import { formatNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
 import { listingKind } from '../../sources-kind-ui.js';
 import { resolveBranchRefDisplayNames } from '../../../../forest/api/tree-branch-labels.js';
-import { catalogTitlesSearchBlob } from '../../../../../shared/lib/catalog-titles.js';
-import { normSourcesQuery, scoreSourcesMatch } from './sources-search-utils.js';
+import { normSourcesQuery, scoreDirectoryMatch, scoreSourcesMatch } from './sources-search-utils.js';
 import { getRowMetricsFromMap, shouldHideRowFromDirectory } from './sources-directory-row-state.js';
-import { canonicalNetworkTreeUrlString } from './sources-helpers.js';
+import { canonicalNetworkTreeUrlString, isBlockedNetworkSource } from './sources-helpers.js';
 
 function findLocalTreeForSavedSource(saved) {
     const url = String(saved?.url || '').trim();
@@ -45,7 +44,7 @@ function scoreTreesMatch(q, name, branchNames = []) {
  */
 export function collectForestTabItems(ctx, ui, state, activeSource, { scope, q }) {
     ctx._globalDirUiTruncated = false;
-    const q2 = String(q || '');
+    const q2 = String(q || '').trim();
     const sc = String(scope || 'all');
     const items = [];
     const activeTreeId =
@@ -58,6 +57,7 @@ export function collectForestTabItems(ctx, ui, state, activeSource, { scope, q }
     if (sc === 'all' || sc === 'device' || sc === 'internet') {
         for (const t of store.userStore?.state?.trees || []) {
             if (!t?.id) continue;
+            if (sc === 'internet' && isBlockedNetworkSource(t)) continue;
             const treeId = String(t.id);
             const pubCanon = canonicalNetworkTreeUrlString(String(t?.publishedNetworkUrl || '').trim());
             /* Always track active + published URLs so Saved/Discover do not re-list the same tree. */
@@ -93,6 +93,7 @@ export function collectForestTabItems(ctx, ui, state, activeSource, { scope, q }
         })();
         for (const s0 of state.communitySources || []) {
             if (String(s0?.contentKind || '') !== 'composed-tree') continue;
+            if (isBlockedNetworkSource(s0)) continue;
             if (activeSource?.id && String(s0.id) === String(activeSource.id)) continue;
             const sCanon = canonicalNetworkTreeUrlString(String(s0?.url || '').trim());
             if (activeUrlCanon && sCanon && sCanon === activeUrlCanon) continue;
@@ -132,13 +133,7 @@ export function collectForestTabItems(ctx, ui, state, activeSource, { scope, q }
                 /* ignore */
             }
             /* Never score against ownerPub hex (substring false-positives). */
-            const s = scoreSourcesMatch(
-                q2,
-                catalogTitlesSearchBlob(r),
-                r?.shareCode,
-                r?.description,
-                r?.authorName
-            );
+            const s = scoreDirectoryMatch(q2, r);
             if (q2 && s <= 0) continue;
             const hash = String(r?.branchSetHash || '').trim();
             const m = getRowMetricsFromMap(r, metricsMap);

@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react';
 import { useSourcesStore } from '../../hooks/useSources.js';
-import { runAfterPaint, scheduleIdle } from '../../../../shared/lib/yield-to-paint.js';
+import { scheduleIdle } from '../../../../shared/lib/yield-to-paint.js';
 import { runThrottledBackgroundTask } from '../../../../shared/lib/background-task-gate.js';
 import { collectBranchesTabItems } from '../../api/modals/logic/sources-collect-branches.js';
 import {
     scheduleGlobalDirectoryFetch,
     applyGlobalDirectorySortAndMetrics,
-    invalidateGlobalDirectoryFetch,
 } from '../../api/modals/logic/sources-directory-fetch.js';
 import { closeSourcesModal } from '../../api/modals/logic/sources-actions/index.js';
 import {
     DIRECTORY_CLIENT_FETCH_MAX,
     DIRECTORY_CLIENT_FETCH_PAGE,
+    DIRECTORY_CLIENT_FIRST_PAGE,
 } from '../../../p2p-webtorrent/api/directory-index-config.js';
 import {
     normalizeSourcesMainTab,
@@ -88,8 +88,8 @@ export function useSourcesState({ embed }) {
     const [globalDirFilter, setGlobalDirFilter] = useState('discover');
     const [globalDirHitCap, setGlobalDirHitCap] = useState(false);
     const [globalDirUiTruncated, setGlobalDirUiTruncated] = useState(false);
-    const [globalDirFetchLimit, setGlobalDirFetchLimit] = useState(DIRECTORY_CLIENT_FETCH_PAGE);
-    const [globalDirLastFetchLimit, setGlobalDirLastFetchLimit] = useState(0);
+    const [globalDirFetchLimit, setGlobalDirFetchLimit] = useState(DIRECTORY_CLIENT_FIRST_PAGE);
+    const directoryPageRef = useRef(null);
     /* `collectBranchesTabItems`/`collectTreesTabItems` set this flag while they
      * run, and they run inside the tab panels' `useMemo`, i.e. DURING render.
      * Writing React state there triggers "Cannot update a component while
@@ -105,15 +105,7 @@ export function useSourcesState({ embed }) {
     const [globalDirMetrics, setGlobalDirMetrics] = useState({});
     const [sourcesTreeLoading, setSourcesTreeLoading] = useState(false);
     const [treeEditor, setTreeEditor] = useState(null);
-    const [globalDirQ, setGlobalDirQ] = useState('');
-    const [globalDirLastFetchAt, setGlobalDirLastFetchAt] = useState(0);
-    const [globalDirLastQuery, setGlobalDirLastQuery] = useState('');
-    const [globalDirTimer, setGlobalDirTimer] = useState(null);
-    const globalDirTimerRef = useRef(null);
-    const setGlobalDirTimerTracked = useCallback((t) => {
-        globalDirTimerRef.current = t;
-        setGlobalDirTimer(t);
-    }, []);
+    const globalDirQ = sourcesQ.trim();
     const [, bumpTick] = useState(0);
     const bump = useCallback(() => bumpTick((n) => n + 1), []);
 
@@ -194,12 +186,8 @@ export function useSourcesState({ embed }) {
             setGlobalDirLoading,
             setGlobalDirError,
             setGlobalDirHitCap,
-            setGlobalDirLastFetchAt,
-            setGlobalDirLastQuery,
-            setGlobalDirLastFetchLimit,
-            setGlobalDirTimer: setGlobalDirTimerTracked,
         }),
-        [setGlobalDirTimerTracked]
+        []
     );
 
     const directoryState = useCallback(
@@ -210,10 +198,7 @@ export function useSourcesState({ embed }) {
             globalDirLoading,
             globalDirQ,
             globalDirFetchLimit,
-            globalDirLastFetchAt,
-            globalDirLastQuery,
-            globalDirLastFetchLimit,
-            globalDirTimer: globalDirTimerRef.current,
+            directoryPageRef,
         }),
         [
             globalDirFilter,
@@ -222,9 +207,6 @@ export function useSourcesState({ embed }) {
             globalDirLoading,
             globalDirQ,
             globalDirFetchLimit,
-            globalDirLastFetchAt,
-            globalDirLastQuery,
-            globalDirLastFetchLimit,
         ]
     );
 
@@ -316,9 +298,9 @@ export function useSourcesState({ embed }) {
     };
 
     useEffect(() => {
-        setGlobalDirFetchLimit(DIRECTORY_CLIENT_FETCH_PAGE);
-        setGlobalDirQ(sourcesQ);
-    }, [sourcesQ]);
+        directoryPageRef.current = null;
+        setGlobalDirFetchLimit(DIRECTORY_CLIENT_FIRST_PAGE);
+    }, [globalDirQ]);
 
     /* Discover only while on Explorar (or legacy internet scope). Mine “Todos”
      * must not kick relays — that felt like the sheet reloading itself. */
@@ -327,32 +309,24 @@ export function useSourcesState({ embed }) {
 
     useEffect(() => {
         if (!directoryFetchEnabled) {
-            const t = globalDirTimerRef.current;
-            if (t) clearTimeout(t);
-            globalDirTimerRef.current = null;
-            setGlobalDirTimer(null);
-            invalidateGlobalDirectoryFetch();
+            directoryPageRef.current = null;
+            setGlobalDirFetchLimit(DIRECTORY_CLIENT_FIRST_PAGE);
             setGlobalDirLoading(false);
             return undefined;
         }
-        const widening = globalDirFetchLimit > (globalDirLastFetchLimit || 0);
-        scheduleGlobalDirectoryFetch(directoryState(), directorySetters, {
-            reason: widening ? 'load-more' : 'input',
+        setGlobalDirLoading(true);
+        setGlobalDirHitCap(false);
+        return scheduleGlobalDirectoryFetch(directoryState(), directorySetters, {
+            reason: directoryPageRef.current ? 'load-more' : globalDirQ ? 'input' : 'render',
             onUpdate: bump,
         });
-        return () => {
-            const t = globalDirTimerRef.current;
-            if (t) clearTimeout(t);
-            globalDirTimerRef.current = null;
-        };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [globalDirQ, globalDirFetchLimit, directoryFetchEnabled]);
 
     const loadMoreDirectoryCatalog = useCallback(() => {
-        setGlobalDirFetchLimit((n) => {
-            const cur = Math.max(DIRECTORY_CLIENT_FETCH_PAGE, Number(n) || DIRECTORY_CLIENT_FETCH_PAGE);
-            return Math.min(DIRECTORY_CLIENT_FETCH_MAX, cur + DIRECTORY_CLIENT_FETCH_PAGE);
-        });
+        setGlobalDirFetchLimit((n) => n === DIRECTORY_CLIENT_FIRST_PAGE
+            ? DIRECTORY_CLIENT_FETCH_PAGE
+            : Math.min(DIRECTORY_CLIENT_FETCH_MAX, n + DIRECTORY_CLIENT_FETCH_PAGE));
     }, []);
 
     /*
@@ -365,13 +339,9 @@ export function useSourcesState({ embed }) {
         if (globalDirLoading) return undefined;
         if (!globalDirHitCap) return undefined;
         if (!globalDirRows?.length) return undefined;
-        if ((Number(globalDirFetchLimit) || 0) > DIRECTORY_CLIENT_FETCH_PAGE) return undefined;
+        if (globalDirFetchLimit !== DIRECTORY_CLIENT_FIRST_PAGE) return undefined;
         return scheduleIdle(() => {
-            setGlobalDirFetchLimit((n) => {
-                const cur = Math.max(DIRECTORY_CLIENT_FETCH_PAGE, Number(n) || DIRECTORY_CLIENT_FETCH_PAGE);
-                if (cur > DIRECTORY_CLIENT_FETCH_PAGE) return cur;
-                return Math.min(DIRECTORY_CLIENT_FETCH_MAX, cur + DIRECTORY_CLIENT_FETCH_PAGE);
-            });
+            setGlobalDirFetchLimit((n) => Math.max(n, DIRECTORY_CLIENT_FETCH_PAGE));
         }, 700);
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
@@ -381,23 +351,6 @@ export function useSourcesState({ embed }) {
         globalDirRows?.length,
         globalDirFetchLimit,
     ]);
-
-    useEffect(() => {
-        if (!directoryFetchEnabled) return;
-        const dirStale =
-            !globalDirLastFetchAt || Date.now() - (globalDirLastFetchAt || 0) > 120000;
-        if (!globalDirRows?.length && dirStale) {
-            runAfterPaint(() => {
-                scheduleIdle(() => {
-                    scheduleGlobalDirectoryFetch(directoryState(), directorySetters, {
-                        reason: 'render',
-                        onUpdate: bump,
-                    });
-                }, 250);
-            });
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [directoryFetchEnabled]);
 
     useEffect(() => {
         scheduleIdle(() => {

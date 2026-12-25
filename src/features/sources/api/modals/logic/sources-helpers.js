@@ -1,6 +1,12 @@
 /* Extracted module-level helpers for the Sources modal. */
 
 import { parseNostrTreeUrl, formatNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
+import { isNostrTreeMaintainerBlocked } from '../../../../nostr/api/maintainer-nostr-tree-blocklist.js';
+
+export function isBlockedNetworkSource(source) {
+    const ref = parseNostrTreeUrl(source?.url) || parseNostrTreeUrl(source?.publishedNetworkUrl);
+    return !!ref && isNostrTreeMaintainerBlocked(ref.pub, ref.universeId);
+}
 
 export function canonicalNetworkTreeUrlString(urlStr) {
     const g = parseNostrTreeUrl(String(urlStr || '').trim());

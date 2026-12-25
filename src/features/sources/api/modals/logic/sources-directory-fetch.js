@@ -3,6 +3,7 @@ import { formatNostrTreeUrl, parseNostrTreeUrl } from '../../../../nostr/api/nos
 import {
     DIRECTORY_CLIENT_FETCH_MAX,
     DIRECTORY_CLIENT_FETCH_PAGE,
+    DIRECTORY_CLIENT_FIRST_PAGE,
 } from '../../../../p2p-webtorrent/api/directory-index-config.js';
 import {
     loadGlobalDirectoryRowsFromHttp,
@@ -372,10 +373,13 @@ export async function ensureGlobalMetricsForRows(rows, filter, metricsMap, setMe
 export async function applyGlobalDirectorySortAndMetrics(state, setters, { onUpdate }) {
     const filter = String(state.globalDirFilter || 'discover');
     const rows = Array.isArray(state.globalDirRows) ? [...state.globalDirRows] : [];
-    const tieBreak = (a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || ''));
+    /* Metrics can outlive a search or a removal. Only reorder current rows. */
+    const sortCurrent = (metrics) => setters.setGlobalDirRows((current) =>
+        rerankRows(current, filter, metrics)
+    );
 
     if (filter === 'recent') {
-        setters.setGlobalDirRows(rows.sort((a, b) => tieBreak(a, b)));
+        sortCurrent(state.globalDirMetrics);
         onUpdate?.();
         return;
     }
@@ -387,8 +391,8 @@ export async function applyGlobalDirectorySortAndMetrics(state, setters, { onUpd
         (await ensureGlobalMetricsForRows(rows, filter, state.globalDirMetrics, setters.setGlobalDirMetrics, {
             sortOnly: true,
         })) || state.globalDirMetrics;
-    let sorted = rerankRows(rows, filter, metrics);
-    setters.setGlobalDirRows(sorted);
+    const sorted = rerankRows(rows, filter, metrics);
+    sortCurrent(metrics);
     onUpdate?.();
 
     /* After first rank, fill engagement for any page rows still missing metrics
@@ -397,8 +401,7 @@ export async function applyGlobalDirectorySortAndMetrics(state, setters, { onUpd
         (await ensureGlobalMetricsForRows(sorted, filter, metrics, setters.setGlobalDirMetrics, {
             sortOnly: false,
         })) || metrics;
-    sorted = rerankRows(sorted, filter, metrics);
-    setters.setGlobalDirRows(sorted);
+    sortCurrent(metrics);
     onUpdate?.();
 
     void ensureGlobalMetricsForRows(sorted, filter, metrics, setters.setGlobalDirMetrics, {
@@ -440,112 +443,69 @@ export function ensureSavedSourcesMetrics(sources, metricsMap, setMetricsMap) {
     void ensureGlobalMetricsForRows(rows, 'discover', metricsMap, setMetricsMap, { sortOnly: true });
 }
 
-/** Bumps whenever a Discover fetch starts; stale async work must not paint. */
-let globalDirFetchGeneration = 0;
-
-/** Drop in-flight Discover work (e.g. user left Explorar). Safe to call often. */
-export function invalidateGlobalDirectoryFetch() {
-    globalDirFetchGeneration += 1;
-}
-
 export function scheduleGlobalDirectoryFetch(state, setters, { reason = 'input', onUpdate } = {}) {
-    if (state.globalDirTimer) clearTimeout(state.globalDirTimer);
-    const delay = reason === 'render' ? 0 : reason === 'load-more' ? 0 : 300;
+    let active = true;
     const timer = setTimeout(() => {
-        void runGlobalDirectoryFetch(state, setters, { onUpdate, reason });
-    }, delay);
-    setters.setGlobalDirTimer(timer);
+        void runGlobalDirectoryFetch(state, setters, { onUpdate, stillCurrent: () => active });
+    }, reason === 'input' ? 300 : 0);
+    return () => {
+        active = false;
+        clearTimeout(timer);
+    };
 }
 
-export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason = 'input' } = {}) {
-    const now = Date.now();
+export async function runGlobalDirectoryFetch(state, setters, { onUpdate, stillCurrent = () => true } = {}) {
     const q = String(state.globalDirQ || '').trim();
     const fetchLimit = Math.max(
-        DIRECTORY_CLIENT_FETCH_PAGE,
+        DIRECTORY_CLIENT_FIRST_PAGE,
         Math.min(
             DIRECTORY_CLIENT_FETCH_MAX,
             Number(state.globalDirFetchLimit) || DIRECTORY_CLIENT_FETCH_PAGE
         )
     );
-    const sameQuery = q === state.globalDirLastQuery;
-    const sameLimit = fetchLimit === Number(state.globalDirLastFetchLimit || 0);
-    if (reason !== 'load-more') {
-        if (sameQuery && sameLimit && now - (state.globalDirLastFetchAt || 0) < 2000) return;
-        if (now - (state.globalDirLastFetchAt || 0) < 800 && state.globalDirLoading) return;
-    }
-
-    const fetchGen = ++globalDirFetchGeneration;
-    const stillCurrent = () => fetchGen === globalDirFetchGeneration;
-
-    setters.setGlobalDirLastFetchAt(now);
-    setters.setGlobalDirLastQuery(q);
-    if (typeof setters.setGlobalDirLastFetchLimit === 'function') {
-        setters.setGlobalDirLastFetchLimit(fetchLimit);
-    }
     setters.setGlobalDirLoading(true);
     setters.setGlobalDirError('');
     onUpdate?.();
     await yieldToPaint();
+    if (!stillCurrent()) return;
 
-    /**
-     * Paint Discover ASAP from crawl batches. Skip async bundle probes here —
-     * known-dead keys use the sync cache; full bundle filter runs once at the end.
-     * Do **not** coalesce to the latest snapshot only — that turned one-by-one
-     * relay hits into a single dump after the fast peer finished.
-     * @param {object[]} partial
-     */
-    /* Once this fetch has shown courses, a later empty pass must not wipe them.
-     * A search that really ends empty still replaces the partial: the first
-     * header paint can be a course that Explore then rejects. */
-    let paintedAny = false;
-    /** @type {object[]} */
-    let lastPainted = [];
+    const delistedKeys = new Set();
+    let previousRows = [];
+    const rowKey = (r) => `${r.ownerPub}/${r.universeId}`;
+    const visible = (rows) => rows.filter((r) =>
+        !delistedKeys.has(rowKey(r)) &&
+        !store.isNostrTreeMaintainerBlocked(r.ownerPub, r.universeId) &&
+        !store.nostr?._isKnownDeadDirectoryKey?.(r.ownerPub, r.universeId)
+    );
     let paintGen = 0;
     const publishPartialRows = (partial) => {
-        if (!stillCurrent()) return;
-        let next = Array.isArray(partial) ? partial : [];
-        next = next.filter((r) => !store.isNostrTreeMaintainerBlocked(r?.ownerPub, r?.universeId));
-        const net = store.nostr;
-        if (net && typeof net._isKnownDeadDirectoryKey === 'function') {
-            next = next.filter(
-                (r) => !net._isKnownDeadDirectoryKey(r?.ownerPub, r?.universeId)
-            );
-        }
-        next = enrichDirectoryRowsWithKnownIcons(next);
-        if (next.length > fetchLimit) next = next.slice(0, fetchLimit);
-        if (!next.length) {
-            if (paintedAny) return;
-        } else {
-            paintedAny = true;
-            lastPainted = next;
-        }
-        const snapshot = next;
+        if (!stillCurrent() || !partial?.length) return;
         const gen = ++paintGen;
         requestAnimationFrame(() => {
             if (!stillCurrent() || gen !== paintGen) return;
-            setters.setGlobalDirRows(snapshot);
+            const combined = mergeNostrAndTorrentDirectoryRows(previousRows, partial);
+            setters.setGlobalDirRows(enrichDirectoryRowsWithKnownIcons(visible(combined).slice(0, fetchLimit)));
             onUpdate?.();
         });
     };
 
     try {
+        const blocklistPromise = refreshMaintainerNostrTreeBlocklist().catch(() => false);
         await runBibliotecaNetworkLoad(async () => {
-            /* Blocklist refresh + Nostr connect overlap — neither needs the other first. */
-            const blocklistPromise = refreshMaintainerNostrTreeBlocklist().catch(() => false);
-            const netPromise = ensureConnectedNostr(store, { timeoutMs: 12000 }).catch(() => null);
-            await Promise.all([blocklistPromise, netPromise]);
+            const [net] = await Promise.all([
+                ensureConnectedNostr(store, { timeoutMs: 12000 }).catch(() => null),
+                blocklistPromise,
+            ]);
             if (!stillCurrent()) return;
 
-            /* Prefer the service returned by init — `store.nostr` alone races the chunk load. */
-            const net = (await netPromise) || store.nostr;
-            /* Prefetch metric feeds while the directory crawl runs (one REQ each). */
-            if (net && typeof net._loadMetricFeed === 'function') {
-                void Promise.all([
-                    net._loadMetricFeed('vote'),
-                    net._loadMetricFeed('usage'),
-                    net._loadMetricFeed('fork'),
-                ]).catch(() => {});
+            const page = state.directoryPageRef?.current;
+            const peers = JSON.stringify(net?.getPublishRelayUrls?.() || []);
+            if (net && page?.net === net && page.peers === peers && page.query === q && page.limit < fetchLimit) {
+                previousRows = visible(state.globalDirRows);
+                for (const key of page.delistedKeys) delistedKeys.add(key);
             }
+            const excludeKeys = new Set(previousRows.map(rowKey));
+            const pageLimit = fetchLimit - previousRows.length;
             const qNorm = q.replace(/^#/, '').trim();
             const shareCodeNorm = normalizeTreeShareCode(qNorm);
             let rows = [];
@@ -564,71 +524,31 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
             if (net && typeof net.listGlobalTreeDirectoryEntriesOnce === 'function') {
                 try {
                     rows = await net.listGlobalTreeDirectoryEntriesOnce({
-                        limit: fetchLimit,
+                        limit: pageLimit,
+                        excludeKeys,
                         query: q,
                         onPartial: publishPartialRows,
+                        isCurrent: stillCurrent,
+                        delistedKeys,
                     });
                     if (!stillCurrent()) return;
                     rows = Array.isArray(rows) ? rows : [];
                     rows = rows.filter((r) => !store.isNostrTreeMaintainerBlocked(r?.ownerPub, r?.universeId));
-                    directoryHitCap = rows.length >= fetchLimit;
-                    /* Full Nostr list before mirrors / bundle filter. */
-                    publishPartialRows(rows);
+                    directoryHitCap = rows.length >= pageLimit;
 
-                    if (shareCodeNorm && typeof net.resolveTreeShareCode === 'function') {
+                    if (shareCodeNorm && !rows.some((r) => normalizeTreeShareCode(r.shareCode) === shareCodeNorm)
+                        && typeof net.resolveTreeShareCode === 'function') {
                         try {
                             const ref = await net.resolveTreeShareCode(shareCodeNorm);
-                            if (ref?.pub && ref?.universeId) {
-                                const canonPub = String(ref.pub);
-                                const canonUid = String(ref.universeId);
-                                if (!store.isNostrTreeMaintainerBlocked(canonPub, canonUid)) {
-                                    const exists = rows.some(
-                                        (r) => String(r.ownerPub) === canonPub && String(r.universeId) === canonUid
-                                    );
-                                    let full = null;
-                                    if (typeof net.loadGlobalTreeDirectoryEntryOnce === 'function') {
-                                        try {
-                                            full = await net.loadGlobalTreeDirectoryEntryOnce({
-                                                pub: canonPub,
-                                                universeId: canonUid,
-                                            });
-                                        } catch {
-                                            full = null;
-                                        }
-                                    }
-                                    /* Claim can outlive delist/revoke — never invent a Discover card
-                                     * from share-code alone (dead playlist / course ghosts). */
-                                    if (!full || typeof full !== 'object') {
-                                        /* Keep any existing list hit; bundle-header filter drops dead rows. */
-                                    } else if (!exists) {
-                                        rows = [
-                                            {
-                                                ...full,
-                                                ownerPub: canonPub,
-                                                universeId: canonUid,
-                                                shareCode: String(full.shareCode || shareCodeNorm),
-                                            },
-                                            ...rows,
-                                        ];
-                                    } else {
-                                        const idx = rows.findIndex(
-                                            (r) =>
-                                                String(r.ownerPub) === canonPub &&
-                                                String(r.universeId) === canonUid
-                                        );
-                                        if (idx >= 0) {
-                                            rows[idx] = {
-                                                ...rows[idx],
-                                                ...full,
-                                                ownerPub: canonPub,
-                                                universeId: canonUid,
-                                                shareCode: String(
-                                                    full.shareCode || rows[idx].shareCode || shareCodeNorm
-                                                ),
-                                            };
-                                        }
-                                    }
-                                }
+                            if (!stillCurrent()) return;
+                            if (ref?.pub && ref?.universeId && !store.isNostrTreeMaintainerBlocked(ref.pub, ref.universeId)) {
+                                const [card] = await net._hydrateCatalogRowsFromDirectory(
+                                    [{ ownerPub: ref.pub, universeId: ref.universeId }],
+                                    { limit: 1, delistedKeys, isCurrent: stillCurrent }
+                                );
+                                if (card) rows = mergeNostrAndTorrentDirectoryRows(
+                                    [{ ...card, shareCode: card.shareCode || shareCodeNorm }], rows
+                                );
                             }
                         } catch {
                             /* ignore */
@@ -645,11 +565,10 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
 
             if (!stillCurrent()) return;
 
-            const nostrRowsOk = rows.length > 0 && !directoryFetchError;
             /* Always merge mirrors when Nostr is empty/errored, or when the
              * catalog is thin — a partial relay answer used to skip fallbacks
              * and leave Discover nearly empty. */
-            const wantMirrorFallback = !nostrRowsOk || rows.length < 8;
+            const wantMirrorFallback = !!directoryFetchError || rows.length < 8;
             let torrentRows = [];
             let httpRows = [];
             if (wantMirrorFallback) {
@@ -670,106 +589,37 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
                 }
             }
 
-            /* Empty Nostr + failed mirrors: clear circuit breaker and retry once. */
-            if (!rows.length && !torrentRows.length && !httpRows.length && net) {
-                try {
-                    net._unpauseAllRelays?.();
-                    rows = await net.listGlobalTreeDirectoryEntriesOnce({
-                        limit: fetchLimit,
-                        query: q,
-                        onPartial: publishPartialRows,
-                    });
-                    if (!stillCurrent()) return;
-                    rows = Array.isArray(rows) ? rows : [];
-                    rows = rows.filter((r) => !store.isNostrTreeMaintainerBlocked(r?.ownerPub, r?.universeId));
-                    if (rows.length) directoryFetchError = '';
-                    directoryHitCap = rows.length >= fetchLimit;
-                } catch (e) {
-                    if (!directoryFetchError) directoryFetchError = String(e?.message || e);
-                }
-            }
-
-            /*
-             * Pathologically thin first crawl (under the mirror-fallback band)
-             * used to lock Discover: hitCap stayed false so infinite-scroll never
-             * widened. One unpause + re-crawl recovers when relays were still
-             * warming / cooling after a truncated answer.
-             */
-            if (
-                net &&
-                !directoryFetchError &&
-                rows.length > 0 &&
-                rows.length < 8 &&
-                typeof net.listGlobalTreeDirectoryEntriesOnce === 'function'
-            ) {
-                try {
-                    net._unpauseAllRelays?.();
-                    let retryRows = await net.listGlobalTreeDirectoryEntriesOnce({
-                        limit: fetchLimit,
-                        query: q,
-                        onPartial: publishPartialRows,
-                    });
-                    if (!stillCurrent()) return;
-                    retryRows = Array.isArray(retryRows) ? retryRows : [];
-                    retryRows = retryRows.filter(
-                        (r) => !store.isNostrTreeMaintainerBlocked(r?.ownerPub, r?.universeId)
-                    );
-                    if (retryRows.length > rows.length) {
-                        rows = retryRows;
-                        directoryHitCap = rows.length >= fetchLimit;
-                        publishPartialRows(rows);
-                    }
-                } catch {
-                    /* keep the first crawl */
-                }
-            }
-
-            if (!stillCurrent()) return;
-
             const shardRows = await shardRowsPromise;
             if (!stillCurrent()) return;
-            rows = mergeNostrAndTorrentDirectoryRows(
-                mergeNostrAndTorrentDirectoryRows(mergeNostrAndTorrentDirectoryRows(rows, shardRows), torrentRows),
-                httpRows
+            const mirrors = mergeNostrAndTorrentDirectoryRows(
+                mergeNostrAndTorrentDirectoryRows(shardRows, torrentRows), httpRows
             );
-            /* Live delist probe + crawl tombstones — drop stale mirror re-injects. */
-            const tombs = net?._lastDirectoryTombstoneKeys;
-            if (tombs instanceof Set && tombs.size) {
-                rows = rows.filter((r) => {
-                    const k = `${String(r?.ownerPub || '').trim()}/${String(r?.universeId || '').trim()}`;
-                    return !k || k === '/' || !tombs.has(k);
+            if (mirrors.length && net?._hydrateCatalogRowsFromDirectory) {
+                const verified = await net._hydrateCatalogRowsFromDirectory(visible(mirrors), {
+                    limit: pageLimit, query: q, delistedKeys, excludeKeys, isCurrent: stillCurrent,
                 });
-            }
-            rows = rows.filter((r) => !store.isNostrTreeMaintainerBlocked(r?.ownerPub, r?.universeId));
-            publishPartialRows(rows);
-            if (net && typeof net._filterDirectoryRowsWithPublishedBundle === 'function') {
-                rows = await net._filterDirectoryRowsWithPublishedBundle(rows);
                 if (!stillCurrent()) return;
+                rows = mergeNostrAndTorrentDirectoryRows(rows, verified);
             }
-            rows = enrichDirectoryRowsWithKnownIcons(rows);
+            rows = enrichDirectoryRowsWithKnownIcons(visible(mergeNostrAndTorrentDirectoryRows(previousRows, rows)));
             let hitCap = false;
             if (rows.length > fetchLimit) {
                 rows = rows.slice(0, fetchLimit);
                 hitCap = true;
             } else {
-                hitCap = directoryHitCap;
+                hitCap = directoryHitCap || rows.length === fetchLimit;
             }
             /* At absolute max, stop offering network “load more”. */
             if (fetchLimit >= DIRECTORY_CLIENT_FETCH_MAX) hitCap = false;
 
             if (!stillCurrent()) return;
-            /* Paint first; owned ghost sweep is background (must not delay Discover).
-             * Browse: an empty final pass keeps whatever this fetch already showed.
-             * Search: an empty final pass is the answer (the partial was a course
-             * Explore then rejected) and must replace that partial. */
-            const searching = q.length > 0;
-            if (rows.length || !paintedAny || (searching && !directoryFetchError)) {
-                paintGen += 1;
-                setters.setGlobalDirRows(rows);
-            } else {
-                paintGen += 1;
-                rows = lastPainted;
+            if (state.directoryPageRef) {
+                state.directoryPageRef.current = hitCap ? { net, peers, query: q, limit: fetchLimit, delistedKeys } : null;
             }
+            /* The final result supersedes every scheduled frame, including
+             * when all candidates were withdrawn or blocked. */
+            paintGen += 1;
+            setters.setGlobalDirRows(rows);
             setters.setGlobalDirLoading(false);
             setters.setGlobalDirHitCap(hitCap);
             if (!rows.length && directoryFetchError) {
@@ -804,15 +654,29 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
                 ...setters,
                 setGlobalDirRows: (next) => {
                     if (!stillCurrent()) return;
-                    setters.setGlobalDirRows(next);
+                    /* Background ranking must not move the page under the reader. */
+                    if (!previousRows.length) setters.setGlobalDirRows(next);
+                    else setters.setGlobalDirRows((current) => [
+                        ...current.filter((r) => excludeKeys.has(rowKey(r))),
+                        ...next(current).filter((r) => !excludeKeys.has(rowKey(r))),
+                    ]);
                 },
                 setGlobalDirMetrics: (next) => {
                     if (!stillCurrent()) return;
                     setters.setGlobalDirMetrics(next);
                 },
             };
+            /* Idle prefetch can supersede a page before its metric requests
+             * settle. Let the new generation join those in-flight feeds. */
+            const metrics = { ...state.globalDirMetrics };
+            for (const key of Object.keys(metrics)) {
+                if (metrics[key]?.loading) metrics[key] = { ...metrics[key], loading: false };
+            }
+            const metricRows = previousRows.length
+                ? [...rows.filter((r) => !excludeKeys.has(rowKey(r))), ...previousRows]
+                : rows;
             await applyGlobalDirectorySortAndMetrics(
-                { ...state, globalDirRows: rows, globalDirLoading: false },
+                { ...state, globalDirRows: metricRows, globalDirMetrics: metrics, globalDirLoading: false },
                 sortSetters,
                 { onUpdate: () => {
                     if (!stillCurrent()) return;
@@ -822,6 +686,7 @@ export async function runGlobalDirectoryFetch(state, setters, { onUpdate, reason
         }, { timeoutMs: 6000 });
     } catch (e) {
         if (!stillCurrent()) return;
+        paintGen += 1;
         setters.setGlobalDirHitCap(false);
         setters.setGlobalDirLoading(false);
         setters.setGlobalDirError(String(e?.message || e));
@@ -833,5 +698,5 @@ export function rerankGlobalDirectoryRowsOnly(state, setters) {
     const filter = String(state.globalDirFilter || 'discover');
     const rows = Array.isArray(state.globalDirRows) ? state.globalDirRows : [];
     if (!rows.length) return;
-    setters.setGlobalDirRows(rerankRows(rows, filter, state.globalDirMetrics));
+    setters.setGlobalDirRows((current) => rerankRows(current, filter, state.globalDirMetrics));
 }

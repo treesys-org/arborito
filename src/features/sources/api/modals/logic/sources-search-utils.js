@@ -1,3 +1,6 @@
+import { catalogRowMatchesQuery } from '../../../../nostr/api/directory-trigram-index.js';
+import { catalogTitlesSearchBlob } from '../../../../../shared/lib/catalog-titles.js';
+
 export function normSourcesQuery(s) {
     return String(s || '')
         .trim()
@@ -18,6 +21,12 @@ export function scoreSourcesMatch(query, ...haystacks) {
         else if (h.includes(q)) best = Math.max(best, 40);
     }
     return best;
+}
+
+/** Local filtering while typing must accept the same hits as the relay search. */
+export function scoreDirectoryMatch(query, row) {
+    if (!query || !catalogRowMatchesQuery(query, row)) return 0;
+    return scoreSourcesMatch(query, catalogTitlesSearchBlob(row), row.shareCode, row.description, row.authorName) || 40;
 }
 
 /** Discover-style ranking: recency + votes + recent use. */

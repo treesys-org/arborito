@@ -139,7 +139,7 @@ export function SourcesForestTab({
 
     useEffect(() => {
         setTreesVisible(TREES_LIST_PAGE);
-    }, [scope, q, items.length]);
+    }, [scope, q]);
 
     const visibleItems = items.slice(0, treesVisible);
     const hasMoreTrees = items.length > treesVisible;

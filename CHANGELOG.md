@@ -6,10 +6,19 @@ Arborito ships as **web** ([arborito.org](https://arborito.org), continuous depl
 
 ## Unreleased
 
+## 0.1.7-alpha — 2026-12-26
+
 ### Fixed
 
-- A course taken out of Explore no longer stays on screen when you search for its name. The scroll list was already the courses still listed there.
-- Search treats accents as the same letter, so "ingles" finds "Inglés".
+- Explore finds older published courses even when the latest Nostr relay results would leave the list empty or show just one course.
+- Changing or clearing a search shows results for the latest query. Search recognizes share codes and ignores accents, so "ingles" finds "Inglés".
+- Blocked, withdrawn and revoked courses stay out of Explore, including while results are loading.
+- Infinite scrolling keeps your place as more courses arrive and continues through fast updates without skipping a page. A new search starts at the top.
+- Arcade shows the offline switch in the desktop app, where a game copy can be saved on disk.
+
+### Changed
+
+- Explore shows verified courses in batches while older records load in the background. It reuses results across pages and combines simultaneous requests for votes and usage counts.
 
 ## 0.1.6-alpha — 2026-12-12
 

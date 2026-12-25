@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Static checks for Nostr trigram directory index.
- * Run: node scripts/test-directory-trigram-tags.mjs
+ * Run: node scripts/lib/check/directory-trigram.mjs
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -85,28 +85,18 @@ check(
 );
 check(
     'crawl invalidates superseded fetches',
-    /_directoryCrawlGen/.test(directoryListJs)
+    /crawlCurrent = opts\.isCurrent/.test(directoryListJs) && /!crawlCurrent\(\)/.test(directoryListJs)
 );
 check(
-    'delist probe queries #d without authors',
-    (() => {
-        const start = directoryListJs.indexOf('async _collectLiveDirectoryDelistKeys');
-        const end = directoryListJs.indexOf('_purgeDirectoryDelistKeys');
-        const probe = start >= 0 && end > start ? directoryListJs.slice(start, end) : '';
-        return /'#d'/.test(probe) && !/authors/.test(probe) && /_queryRelayDirect/.test(probe);
-    })()
-);
-check(
-    'browse crawl still runs after bundle headers',
-    /else if \(merged\.length < limit\)/.test(directoryListJs) && !/headerBridgeRan/.test(directoryListJs)
+    'thin pages overlap the tagged crawl with older headers',
+    /onNeedMore: startFallback/.test(directoryListJs) &&
+        /remaining <= 0\) return;[\s\S]*?this\._traverseGlobalDirectoryEntries/.test(directoryListJs)
 );
 check(
     'directory list does not await bundle warm before crawl',
-    /queueMicrotask/.test(directoryListJs) &&
-        /_publishedBundleStateCached\(\)/.test(directoryListJs) &&
-        !/await Promise\.all\(\[bundleWarm/.test(directoryListJs) &&
-        !/await this\._publishedBundleStateCached\(\)/.test(directoryListJs)
+    !/await this\._publishedBundleStateCached\(\)/.test(directoryListJs)
 );
+await import('../../../src/features/nostr/api/client/directory-catalog-headers.test.mjs');
 check('on-demand search (no live subscribe stub)', !/startDirectoryLiveSubscribe/.test(directorySrc));
 
 check('shard files removed', !readFileSync(join(root, 'package.json'), 'utf8').includes('directory-catalog:build'));
