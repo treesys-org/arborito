@@ -1,4 +1,3 @@
-import { getArboritoStore } from '../../../../../core/store-singleton.js';
 import { parseNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
 import { getSageNodeFields } from '../../../api/sage-contextual.js';
 import { buildTreeBreadcrumb } from '../../../api/ai-context.js';
@@ -25,11 +24,8 @@ function treeTitle(learning) {
     if (fromMeta) return fromMeta;
     const langs = raw && raw.languages;
     if (langs && typeof langs === 'object') {
-        const store = getArboritoStore();
         const langKey = String(
-            (store && typeof store.getCurrentContentLangKey === 'function' && store.getCurrentContentLangKey()) ||
-                learning?.lang ||
-                ''
+            (learning?.constructionMode && learning?.curriculumEditLang) || learning?.lang || ''
         ).trim();
         const fromExact = String((langKey && langs[langKey] && langs[langKey].name) || '').trim();
         if (fromExact) return fromExact;
