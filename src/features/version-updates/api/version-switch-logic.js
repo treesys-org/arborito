@@ -70,6 +70,17 @@ export function curriculumTreeDisplayName(ui = {}) {
     return String(src?.name || ui.navHome || 'Home').trim() || 'Home';
 }
 
+/** Switcher / map chip label: playlist name when a playlist is open. */
+export function curriculumSwitcherDisplayName(ui = {}) {
+    const store = getArboritoStore();
+    const src = store.value.activeSource;
+    if (src?.type === 'composed-tree') {
+        const playlistName = String(src.name || '').trim();
+        if (playlistName) return playlistName;
+    }
+    return curriculumTreeDisplayName(ui);
+}
+
 export function getVersionPresentation(activeSource, releases, ui = {}) {
     const r = releases || [];
     const isArchive =

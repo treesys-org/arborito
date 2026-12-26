@@ -269,17 +269,20 @@ function ConstructTitleBlock({
             </div>
             <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                 <div className="flex items-start gap-1.5 min-w-0">
-                    <input
-                        type="text"
+                    <textarea
                         id="inp-lesson-header-title"
                         className="arborito-lesson-header-title-input w-full min-w-0"
                         value={lessonHeaderTitleValue}
+                        rows={2}
                         autoComplete="off"
                         spellCheck
                         aria-label={headerTitleAria}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') e.preventDefault();
+                        }}
                         onChange={(e) =>
                             onHeaderMetaChange?.({
-                                title: e.target.value,
+                                title: e.target.value.replace(/\s*\n\s*/g, ' '),
                                 description: undefined
                             })
                         }
@@ -291,19 +294,22 @@ function ConstructTitleBlock({
                     ) : null}
                 </div>
                 {pathBreadcrumb ? <p className="arborito-lesson-mobile-breadcrumb pointer-events-none">{pathBreadcrumb}</p> : null}
-                <input
-                    type="text"
+                <textarea
                     id="inp-lesson-header-desc"
                     className="arborito-lesson-header-desc-input w-full min-w-0"
                     value={lessonHeaderDescValue}
                     placeholder={headerDescPh}
+                    rows={2}
                     autoComplete="off"
                     spellCheck
                     aria-label={headerDescAria}
+                    onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.preventDefault();
+                    }}
                     onChange={(e) =>
                         onHeaderMetaChange?.({
                             title: undefined,
-                            description: e.target.value
+                            description: e.target.value.replace(/\s*\n\s*/g, ' ')
                         })
                     }
                 />
@@ -526,14 +532,24 @@ export function LessonHeader({
         <div className="arborito-lesson-head-primary min-w-0 flex-1">
             <div className="arborito-lesson-mobile-titleblock min-w-0 w-full">{titleBlock}</div>
         </div>
+    ) : constructEdit ? (
+        <div className="arborito-lesson-head-primary arborito-lesson-head-primary--mobile arborito-lesson-head-primary--construct">
+            <div className="arborito-lesson-mobile-toolbar arborito-lesson-mobile-toolbar--unified arborito-lesson-mobile-toolbar--construct">
+                <MobileLessonBackButton ui={ui} onClose={onClose} />
+                <div className="min-w-0 flex-1" />
+                {sageHeadSlot}
+            </div>
+            <div className="arborito-lesson-mobile-titleblock arborito-lesson-mobile-titleblock--construct min-w-0 w-full">{titleBlock}</div>
+            {constructTrail}
+        </div>
     ) : (
-        <div className={`arborito-lesson-head-primary arborito-lesson-head-primary--mobile${constructEdit ? ' arborito-lesson-head-primary--construct' : ' arborito-lesson-head-primary--read'}`}>
-            <div className={`arborito-lesson-mobile-toolbar arborito-lesson-mobile-toolbar--unified${constructEdit ? ' arborito-lesson-mobile-toolbar--construct' : ' arborito-lesson-mobile-toolbar--read'}`}>
+        <div className="arborito-lesson-head-primary arborito-lesson-head-primary--mobile arborito-lesson-head-primary--read">
+            <div className="arborito-lesson-mobile-toolbar arborito-lesson-mobile-toolbar--unified arborito-lesson-mobile-toolbar--read">
                 <MobileLessonBackButton ui={ui} onClose={onClose} />
                 <div className="arborito-lesson-mobile-titleblock min-w-0 flex-1">{titleBlock}</div>
                 {sageHeadSlot}
             </div>
-            {constructEdit ? constructTrail : mobileReadTrail}
+            {mobileReadTrail}
         </div>
     );
 

@@ -13,6 +13,10 @@ import { openPublishHub } from '../../publishing/api/account-hub-gate.js';
 import { syncMobileTreeShellClass } from '../../../shared/ui/mobile-tree-shell-class.js';
 import { branchIdFromBranchUrl } from '../../../shared/lib/branch-id.js';
 import { isArboritoDemoTree } from '../../publishing/api/demo-tree-guard.js';
+import {
+    resolveConstructionExportTarget,
+    runConstructionExport,
+} from '../api/construction-export.js';
 
 function notifyScopeChromeRefresh() {
     if (typeof window !== 'undefined') {
@@ -69,6 +73,8 @@ export function useConstructionPanel() {
     const [publishingPublic, setPublishingPublic] = useState(false);
     const [revokingPublic, setRevokingPublic] = useState(false);
     const [openingPublishHub, setOpeningPublishHub] = useState(false);
+    const [exportTarget, setExportTarget] = useState(null);
+    const [exportBusy, setExportBusy] = useState(false);
 
     const useCompactDock = shouldShowMobileUI();
 
@@ -314,6 +320,7 @@ export function useConstructionPanel() {
             langKeys,
             canRetractPublicTree,
             canShowPublish: !!(hasTree && editScope.dock.showPublish),
+            canExport: !!(hasTree && resolveConstructionExportTarget(activeSource)),
             canWriteMapEdit: editScope.dock.canWriteMap,
             showGovernanceTab: editScope.dock.showGovernance,
             canForkForEdit: editScope.dock.showFork && hasTree,
@@ -345,6 +352,38 @@ export function useConstructionPanel() {
     }, [constructionMode, modal, effectiveMoreToolsOpen, selectedNode, previewNode]);
 
     const closeMore = useCallback(() => setMoreToolsOpen(false), []);
+
+    const openConstructionExport = useCallback(() => {
+        const target = resolveConstructionExportTarget(activeSource);
+        if (!target) {
+            notify(ui.sourcesExportFailed || 'Export failed.', true);
+            return;
+        }
+        setMoreToolsOpen(false);
+        setExportTarget(target);
+    }, [activeSource, notify, ui.sourcesExportFailed]);
+
+    const cancelConstructionExport = useCallback(() => {
+        if (exportBusy) return;
+        setExportTarget(null);
+    }, [exportBusy]);
+
+    const confirmConstructionExport = useCallback(
+        async (opts) => {
+            if (!exportTarget?.id || exportBusy) return;
+            setExportBusy(true);
+            try {
+                await runConstructionExport(exportTarget, opts);
+                setExportTarget(null);
+            } catch (err) {
+                console.error(err);
+                notify(ui.sourcesExportFailed || 'Export failed.', true);
+            } finally {
+                setExportBusy(false);
+            }
+        },
+        [exportBusy, exportTarget, notify, ui.sourcesExportFailed]
+    );
 
     const modalType =
         modal && (typeof modal === 'string' ? modal : modal.type);
@@ -386,6 +425,11 @@ export function useConstructionPanel() {
         closeMore,
         handleRetractPublicTree,
         handleScopePublishClick,
+        exportTarget,
+        exportBusy,
+        openConstructionExport,
+        cancelConstructionExport,
+        confirmConstructionExport,
         modalType,
         sageDockActive,
         historyDockActive,

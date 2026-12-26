@@ -322,6 +322,7 @@ export function ModalSources({ embed = false }) {
                 overlay={sourcesOverlay}
                 hero={
                     <ModalHubHero
+                        ui={ui}
                         mobile={mobile}
                         title={ui.sourceManagerTitle}
                         leadingIcon="📚"

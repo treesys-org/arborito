@@ -172,7 +172,7 @@ export function BranchPublishFooter({
                         label={ui.publicTreeListInDiscoverLabel || 'List in the forest'}
                         hint={
                             ui.publicTreeListInDiscoverHint ||
-                            'When on, anyone can find this course in the forest (Discover). When off, only people with the link or share code can open it.'
+                            'Off: only people with the link or share code can open it.'
                         }
                         checked={listInDiscover}
                         onChange={setListInDiscover}
@@ -188,7 +188,7 @@ export function BranchPublishFooter({
                         }
                         hint={
                             ui.publicTreeIncludeForumHint ||
-                            'Forum is public on the network. You can change this when you republish.'
+                            'Anyone with the link can read and post.'
                         }
                         checked={includeForum}
                         onChange={setIncludeForum}

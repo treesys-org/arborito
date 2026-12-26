@@ -32,7 +32,7 @@
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-border-color: rgb(148 163 184 / 0.75);
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-text-shadow: none;
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-opacity: 1 !important;
-        --arborito-theme-tree-mobile-child-row-hover-box-shadow: 0 2px 5px rgb(15 23 42 / 0.08);
+        --arborito-theme-tree-mobile-child-row-hover-box-shadow: 0 4px 14px rgb(6 78 59 / 0.16);
         --arborito-theme-tree-mobile-child-row-tone-leaf-background: rgb(250 245 255);
         --arborito-theme-tree-mobile-child-row-tone-leaf-border-color: rgb(216 180 254 / 0.75);
         --arborito-theme-tree-mobile-child-row-tone-exam-background: rgb(254 242 242);
@@ -100,7 +100,7 @@ html.dark {
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-border-color: rgb(52 211 153 / 0.34);
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-text-shadow: none;
         --arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-opacity: 1 !important;
-        --arborito-theme-tree-mobile-child-row-hover-box-shadow: none;
+        --arborito-theme-tree-mobile-child-row-hover-box-shadow: 0 0 0 1px rgb(52 211 153 / 0.42);
         --arborito-theme-tree-mobile-child-row-tone-leaf-background: rgb(24 30 38 / 0.78);
         --arborito-theme-tree-mobile-child-row-tone-leaf-border-color: rgb(139 92 246 / 0.28);
         --arborito-theme-tree-mobile-child-row-tone-exam-background: rgb(38 22 26 / 0.82);

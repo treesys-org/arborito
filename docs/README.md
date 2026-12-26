@@ -16,7 +16,7 @@ Short index. To run the app: [`../README.md`](../README.md).
 |-----|--------|
 | [NETWORK.md](NETWORK.md) | Nostr, WebTorrent, relays, security |
 | [AUTH_AND_ACCOUNT.md](AUTH_AND_ACCOUNT.md) | Optional account, sync, recovery |
-| [PYTHON_SDK.md](PYTHON_SDK.md) | Python CLI and library (**0.2.6**) |
+| [PYTHON_SDK.md](PYTHON_SDK.md) | Python CLI and library (**0.2.7**) |
 | [sdk-spec.md](sdk-spec.md) | Browser Arcade contract (`window.arborito`) |
 
 ## UI and editor (technical)

@@ -52,7 +52,7 @@ html.dark.arborito-desktop .lesson-editor-toolbar-group--content {
     box-shadow: inset 0 0 0 1px rgb(129 140 248 / 0.16);
 }
 
-html.arborito-desktop .lesson-editor-toolbar-quiz--featured {
+.lesson-editor-toolbar-quiz--featured {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -72,18 +72,18 @@ html.arborito-desktop .lesson-editor-toolbar-quiz--featured {
     transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 
-html.arborito-desktop .lesson-editor-toolbar-quiz--featured:hover {
+.lesson-editor-toolbar-quiz--featured:hover {
     background: rgb(99 102 241 / 0.26);
     border-color: rgb(79 70 229 / 0.65);
 }
 
-html.dark.arborito-desktop .lesson-editor-toolbar-quiz--featured {
+html.dark .lesson-editor-toolbar-quiz--featured {
     border-color: rgb(129 140 248 / 0.5);
     background: rgb(67 56 202 / 0.35);
     color: rgb(224 231 255);
 }
 
-html.arborito-desktop .lesson-editor-toolbar-quiz__label {
+.lesson-editor-toolbar-quiz__label {
     white-space: nowrap;
 }
 
@@ -425,8 +425,9 @@ html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborit
 
 html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-construct-bar {
     overflow: visible;
+    flex: 1 1 auto;
     min-width: 0;
-    max-width: none;
+    max-width: 100%;
     padding-right: 0;
 }
 
@@ -435,7 +436,7 @@ html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborit
 }
 
 html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-construct-row:not(.is-toolbar-row-overflowing) .arborito-lesson-construct-bar {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
     width: auto;
     max-width: 100%;
     min-width: 0;
@@ -458,7 +459,25 @@ html:not(.arborito-desktop) .is-toolbar-row-overflowing .arborito-lesson-read-ba
 }
 
 html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-toolbar-scroll {
-    flex: 0 0 auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: visible;
+}
+
+html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-toolbar-clusters {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    width: 100%;
+    row-gap: 0.35rem;
+}
+
+html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-construct-row {
+    align-items: flex-start;
+}
+
+html:not(.arborito-desktop) .arborito-lesson-actions--construct-compact .arborito-lesson-save-btn {
+    margin-top: 0.05rem;
 }
 
 html:not(.arborito-desktop) .arborito-lesson-actions--read-compact {

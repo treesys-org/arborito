@@ -8,9 +8,9 @@ import { persistActiveComposedBranchFromRaw } from '../../forest/api/persist-com
 
 export function constructionSheetTitle(ui, aboutKind) {
     if (aboutKind === 'tree') {
-        return ui.constructionScopeTreeInfoLabel || ui.treePresentationTitle || 'About this tree';
+        return ui.constructionScopeTreeInfoLabel || ui.treePresentationTitle || 'Playlist info';
     }
-    return ui.constructionScopeBranchInfoLabel || ui.constructionPresentationTitle || 'Branch description';
+    return ui.constructionScopeBranchInfoLabel || ui.constructionPresentationTitle || 'Course description';
 }
 
 export function currentIdentityNameForSave(previousAuthorName) {

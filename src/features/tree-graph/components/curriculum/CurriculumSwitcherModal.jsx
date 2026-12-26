@@ -11,7 +11,7 @@ import {
     switcherShowsVersionTab,
     switcherVersionTabLabel,
     switcherPanelTitle,
-    curriculumTreeDisplayName,
+    curriculumSwitcherDisplayName,
     resolveActiveSourceVersionLabel,
 } from '../../../version-updates/api/version-switch-logic.js';
 import { VersionSwitcherPane } from '../../../version-updates/components/VersionSwitcherPane.jsx';
@@ -150,7 +150,7 @@ function CurriculumSwitcherSheet({ actionCtx, onClose }) {
             : switcherPanelTitle(ui);
     const versionTabLabel = switcherVersionTabLabel(vp, ui);
     const showMoreTreesBtn = true;
-    const activeTreeLabel = curriculumTreeDisplayName(ui);
+    const activeTreeLabel = curriculumSwitcherDisplayName(ui);
     const activeVersionLabel = resolveActiveSourceVersionLabel(ui, tree) || vp.chipSub || '';
     const contextHint =
         effectiveTab === 'version'

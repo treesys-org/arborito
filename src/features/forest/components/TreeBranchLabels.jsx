@@ -6,7 +6,7 @@ export function TreeBranchSummaryLine({ branchRefs, ui, max = 4 }) {
     if (!names.length) {
         return (
             <p className="m-0 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {ui.sourcesTreeNoBranchesYet || 'No branches yet.'}
+                {ui.sourcesTreeNoBranchesYet || 'No courses yet.'}
             </p>
         );
     }

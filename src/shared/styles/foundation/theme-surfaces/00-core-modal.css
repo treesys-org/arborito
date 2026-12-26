@@ -75,7 +75,7 @@
         --arborito-theme-busy-spinner-head: rgb(34 197 94);
         --arborito-theme-icon-btn-bg: rgb(241 245 249 / 0.95);
         --arborito-theme-icon-btn-fg: rgb(71 85 105);
-        --arborito-theme-icon-btn-hover-bg: rgb(226 232 240);
+        --arborito-theme-icon-btn-hover-bg: rgb(167 243 208);
         --arborito-theme-icon-btn-danger-bg: rgb(254 226 226);
         --arborito-theme-icon-btn-danger-fg: rgb(185 28 28);
         --arborito-theme-icon-btn-danger-hover-bg: rgb(254 202 202);
@@ -230,7 +230,7 @@ html.dark {
         --arborito-theme-busy-spinner-head: rgb(52 211 153);
         --arborito-theme-icon-btn-bg: rgb(28 33 44 / 0.95);
         --arborito-theme-icon-btn-fg: rgb(228 228 231);
-        --arborito-theme-icon-btn-hover-bg: rgb(36 42 56 / 0.95);
+        --arborito-theme-icon-btn-hover-bg: rgb(6 78 59 / 0.78);
         --arborito-theme-icon-btn-danger-bg: rgb(127 29 29 / 0.40);
         --arborito-theme-icon-btn-danger-fg: rgb(252 165 165);
         --arborito-theme-icon-btn-danger-hover-bg: rgb(127 29 29 / 0.60);

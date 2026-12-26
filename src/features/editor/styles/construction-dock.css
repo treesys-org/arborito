@@ -132,6 +132,14 @@ html.arborito-desktop.arborito-construction-mobile .construction-panel-host
     flex: 0 1 auto !important;
 }
 
+:is(html.arborito-construction-mobile:not(.arborito-desktop), html.force-mobile.arborito-construction-mobile:not(.arborito-desktop))
+    .construction-panel-host
+    #construction-dock-hub-sheet.arborito-sheet--hub-compact:not([hidden])
+    .arborito-dock-hub-shell {
+    height: 100% !important;
+    flex: 1 1 auto !important;
+}
+
 .construction-panel-host .construction-dock-inner {
     pointer-events: none;
 }

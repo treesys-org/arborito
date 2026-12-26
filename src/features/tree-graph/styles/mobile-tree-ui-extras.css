@@ -93,7 +93,11 @@ html:not(.dark) .arborito-mobile-path.mobile-tree-ui:not(.mobile-tree-ui--constr
     color: var(--arborito-theme-mobile-panel-cta-forum-fg);
 }
 .mobile-panel-cta--forum:hover,
-.mobile-path-cta--forum:hover {
+.mobile-path-cta--forum:hover,
+html:not(.dark) .mobile-panel-cta--forum:hover,
+html:not(.dark) .mobile-path-cta--forum:hover,
+html.dark .mobile-panel-cta--forum:hover,
+html.dark .mobile-path-cta--forum:hover {
     background: var(--arborito-theme-mobile-panel-cta-forum-hover-bg);
     border-color: var(--arborito-theme-mobile-panel-cta-forum-hover-border);
 }
@@ -104,7 +108,11 @@ html:not(.dark) .arborito-mobile-path.mobile-tree-ui:not(.mobile-tree-ui--constr
     color: var(--arborito-theme-mobile-panel-cta-arcade-fg);
 }
 .mobile-panel-cta--arcade:hover,
-.mobile-path-cta--arcade:hover {
+.mobile-path-cta--arcade:hover,
+html:not(.dark) .mobile-panel-cta--arcade:hover,
+html:not(.dark) .mobile-path-cta--arcade:hover,
+html.dark .mobile-panel-cta--arcade:hover,
+html.dark .mobile-path-cta--arcade:hover {
     background: var(--arborito-theme-mobile-panel-cta-arcade-hover-bg);
     border-color: var(--arborito-theme-mobile-panel-cta-arcade-hover-border);
 }
@@ -643,9 +651,9 @@ html:not(.dark) .arborito-mobile-path .mobile-panel-back:hover {
     border: var(--arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-border);
     box-shadow: var(--arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-box-shadow);
 }
-.arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
+html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover,
+html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
     box-shadow: var(--arborito-theme-tree-mobile-child-row-hover-box-shadow);
-    border-color: var(--arborito-theme-tree-arborito-mobile-path-mobile-tree-ui-mobile-children-panel-mobile-border-color);
 }
 html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):active {
     transform: scale(0.98);

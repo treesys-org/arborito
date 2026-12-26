@@ -4,6 +4,7 @@ import { getArboritoStore } from '../../../core/store-singleton.js';
 import { openContributorHub } from '../../publishing/api/account-hub-gate.js';
 import { ConstructionToolbar } from './ConstructionToolbar.jsx';
 import { useConstructionPanel } from '../hooks/useConstructionPanel.js';
+import { ExportCurriculumSheet } from '../../sources/modals/components/ExportCurriculumSheet.jsx';
 
 export function ConstructionPanel({ embed }) {
     const panel = useConstructionPanel();
@@ -35,6 +36,11 @@ export function ConstructionPanel({ embed }) {
         closeMore,
         handleRetractPublicTree,
         handleScopePublishClick,
+        exportTarget,
+        exportBusy,
+        openConstructionExport,
+        cancelConstructionExport,
+        confirmConstructionExport,
         modalType,
         modal,
         sageDockActive,
@@ -71,6 +77,7 @@ export function ConstructionPanel({ embed }) {
                 revokingPublic={revokingPublic}
                 openingPublishHub={openingPublishHub}
                 canShowPublish={scope.canShowPublish}
+                canExport={scope.canExport}
                 canRetractPublicTree={scope.canRetractPublicTree}
                 canWriteMapEdit={scope.canWriteMapEdit}
                 showGovernanceTab={scope.showGovernanceTab}
@@ -155,8 +162,18 @@ export function ConstructionPanel({ embed }) {
                     if (openingPublishHub) return;
                     void handleScopePublishClick();
                 }}
+                onExport={() => openConstructionExport()}
                 onCurriculumLangAdd={closeMore}
             />
+            {exportTarget ? (
+                <ExportCurriculumSheet
+                    ui={ui}
+                    target={exportTarget}
+                    busy={exportBusy}
+                    onCancel={cancelConstructionExport}
+                    onConfirm={(opts) => void confirmConstructionExport(opts)}
+                />
+            ) : null}
         </div>
     );
 }

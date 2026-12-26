@@ -20,6 +20,7 @@ import { isCurriculumPresetCode } from '../../features/sources/api/curriculum-lo
 import { getArboritoStore } from '../store-singleton.js';
 import { rememberPrivateAccountDeleted } from './private-account-delete-tombstones.js';
 import { DEMO_BRANCH_ID } from '../demo/arborito-demo-ids.js';
+import { rewriteCurriculumGraphPaths } from '../../features/tree-graph/api/raw-graph-mutations.js';
 
 /** Curriculum language folder key from app UI locale (EN / ES / …). Never i18n labels. */
 function curriculumLangKeyFromStore(storeLike) {
@@ -85,7 +86,7 @@ export const branchesMixin = {
                 lesson.content = lessonMarkdown;
             }
             if (langRoot) {
-                langRoot.description = ui.defaultGardenName || 'My Private Garden';
+                langRoot.description = '';
                 langRoot.icon = '🌱';
             }
         }
@@ -224,6 +225,7 @@ export const branchesMixin = {
                 .toUpperCase();
             if (key) titleMap[key] = name;
         }
+        rewriteCurriculumGraphPaths(data);
         if (data.meta && typeof data.meta === 'object') {
             const m = { ...data.meta };
             delete m.publishedNetworkUrl;

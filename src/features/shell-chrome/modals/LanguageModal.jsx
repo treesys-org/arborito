@@ -36,7 +36,7 @@ export function ModalLanguage() {
     );
 
     const body = (
-        <div className="px-4 pb-6 pt-2 flex flex-col gap-2 overflow-y-auto custom-scrollbar min-h-0 flex-1">
+        <div className={`px-4 pb-6 pt-2 flex flex-col gap-2 overflow-y-auto custom-scrollbar min-h-0 flex-1${mobile ? ' justify-center' : ''}`}>
             {(availableLanguages || []).map((l, idx) => (
                 <ListRowEnter key={l.code} index={idx}>
                     <button

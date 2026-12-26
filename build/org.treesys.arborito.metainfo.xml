@@ -99,6 +99,11 @@
  </keywords>
 
  <releases>
+ <release version="0.1.8-alpha" date="2026-12-26">
+ <description>
+ <p>Construction can export the open course as a file. Course details in the publish sheet save when you close or publish.</p>
+ </description>
+ </release>
  <release version="0.1.7-alpha" date="2026-12-26">
  <description>
  <p>Explore shows verified courses sooner and finds older publications. Scrolling keeps your place as more courses load. Blocked and withdrawn courses stay out of search.</p>

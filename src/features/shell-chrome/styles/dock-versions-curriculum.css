@@ -191,6 +191,10 @@ html.arborito-sage-open .js-btn-sage-mobile-top {
         border-color 0.15s ease;
 }
 
+.arborito-mob-top-actions__btn:hover {
+    background: var(--arborito-chrome-tile-hover);
+    border-color: var(--arborito-moss-border-strong);
+}
 .arborito-mob-top-actions__btn:active {
     transform: scale(0.96);
 }
@@ -630,6 +634,11 @@ html.arborito-construction-mobile.arborito-mob-dock-modal-open
     color: var(--arborito-theme-shell-arborito-mob-tab-color);
     -webkit-tap-highlight-color: transparent;
     transition: color 0.2s ease, transform 0.15s ease, background 0.2s ease;
+}
+
+.arborito-mob-tab:hover:not(.arborito-mob-tab--active) {
+    color: var(--arborito-theme-mob-tab-active-fg);
+    background: var(--arborito-theme-mob-tab-active-bg);
 }
 
 .arborito-mob-tab:active {

@@ -14,7 +14,7 @@ export function ContributorLocalDraftFooter({ ui, onPublish }) {
                     className={modalCtaConfirmFull('emerald')}
                     onClick={onPublish}
                 >
-                    {ui.governanceLocalMakePublicCta || ui.publicTreeDockLabel || 'Publish branch'}
+                    {ui.governanceLocalMakePublicCta || ui.publicTreeDockLabel || 'Publish course'}
                 </button>
             </div>
         </div>

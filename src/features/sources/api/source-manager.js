@@ -9,6 +9,7 @@ import { normalizeReleaseUrl, releaseEditionKey } from '../../version-updates/ap
 import { applyMergedRelaysToService, loadUserNostrRelays, mergeNostrRelayUrls, normalizeNostrRelayUrls, persistUserNostrRelays, SUGGESTED_NOSTR_RELAYS } from '../../nostr/api/nostr-relays-runtime.js';
 import { fetchHttpText, fetchHttpTextTryUrls } from '../../../shared/lib/http-fetch.js';
 import { deepCloneJson } from '../../../shared/lib/deep-clone-json.js';
+import { rewriteCurriculumGraphPaths } from '../../tree-graph/api/raw-graph-mutations.js';
 import {
     loadCommunitySources,
     replaceCommunitySources,
@@ -601,6 +602,13 @@ export class SourceManager {
                 freshId && freshId === id
                     ? deepCloneJson(treeEntry.data)
                     : JSON.parse(JSON.stringify(treeEntry.data));
+            /* Copies keep source paths until rename; breadcrumbs then still show the original course. */
+            if (rewriteCurriculumGraphPaths(treeEntry.data)) {
+                treeEntry.updated = Date.now();
+                store.userStore.markBranchDirty?.(id);
+                store.userStore.persist?.();
+            }
+            rewriteCurriculumGraphPaths(data);
         }
         this.update({ availableReleases: [] });
         const finalSource = { ...source, url: `branch://${id}` };

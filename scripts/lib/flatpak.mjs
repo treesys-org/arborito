@@ -110,7 +110,7 @@ export function buildScreenshotsXml() {
 export function buildReleaseXml(version, dateIso) {
     return `    <release version="${version}" date="${dateIso}">
       <description>
-        <p>Explore shows verified courses sooner and finds older publications. Scrolling keeps your place as more courses load. Blocked and withdrawn courses stay out of search.</p>
+        <p>Construction can export the open course as a file. Course details in the publish sheet save when you close or publish.</p>
       </description>
     </release>`;
 }

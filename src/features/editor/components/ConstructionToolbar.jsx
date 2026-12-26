@@ -63,7 +63,7 @@ function CurriculumLangSelect({
             ariaLabel={fieldLb}
             compact
             canAdd={canAdd}
-            addLabel={ui.conCurriculumLangAddOption || ui.conMoreRowAddLang || '+ Add language…'}
+            addLabel={ui.conCurriculumLangAddOption || ui.conMoreRowAddLang || 'Add language…'}
             onChange={(code) => setCurriculumEditLang(code || null)}
             onPickAdd={() => {
                 onPickAdd?.();
@@ -96,6 +96,7 @@ export function ConstructionToolbar({
     revokingPublic,
     openingPublishHub,
     canShowPublish,
+    canExport,
     canRetractPublicTree,
     canWriteMapEdit,
     showGovernanceTab,
@@ -117,6 +118,7 @@ export function ConstructionToolbar({
     onGovernanceFromMore,
     onRetract,
     onPublish,
+    onExport,
     onCurriculumLangAdd,
 }) {
     const { constructionMode, editorActions } = useEditor();
@@ -139,6 +141,9 @@ export function ConstructionToolbar({
     const langDockL = ui.conLangDockTab || ui.conCurriculumLangLabel || 'Language';
     const moreDockL = ui.conDockMore || 'More';
     const moreDockAria = ui.conDockMoreAria || moreDockL;
+    const exportL = ui.conExportDockTooltip || ui.sourceExport || 'Export this course as a file';
+    const exportShort = ui.conExportDockTab || ui.sourceExport || 'Export';
+    const exportRow = ui.conMoreRowExport || ui.sourceExport || 'Export file';
 
     const publishButton = (
         <ConstructionDockPublishButton
@@ -264,6 +269,20 @@ export function ConstructionToolbar({
                 />
             );
         }
+        if (canExport) {
+            dockTabs.push(
+                <ConstructionDockTab
+                    key="export"
+                    id="btn-construction-export"
+                    tour="con-export"
+                    title={exportL}
+                    ariaLabel={exportL}
+                    onClick={onExport}
+                    icon={<ChromeEmoji emoji="📤" size={22} />}
+                    label={exportShort}
+                />
+            );
+        }
         if (publishButton) dockTabs.push(<Fragment key="publish">{publishButton}</Fragment>);
     } else if (showGovernanceTab) {
         dockTabs.push(
@@ -279,9 +298,37 @@ export function ConstructionToolbar({
                 label={govDockLbl}
             />
         );
+        if (canExport) {
+            dockTabs.push(
+                <ConstructionDockTab
+                    key="export"
+                    id="btn-construction-export"
+                    tour="con-export"
+                    title={exportL}
+                    ariaLabel={exportL}
+                    onClick={onExport}
+                    icon={<ChromeEmoji emoji="📤" size={22} />}
+                    label={exportShort}
+                />
+            );
+        }
         if (publishButton) dockTabs.push(<Fragment key="publish">{publishButton}</Fragment>);
-    } else if (publishButton) {
-        dockTabs.push(<Fragment key="publish">{publishButton}</Fragment>);
+    } else {
+        if (canExport) {
+            dockTabs.push(
+                <ConstructionDockTab
+                    key="export"
+                    id="btn-construction-export"
+                    tour="con-export"
+                    title={exportL}
+                    ariaLabel={exportL}
+                    onClick={onExport}
+                    icon={<ChromeEmoji emoji="📤" size={22} />}
+                    label={exportShort}
+                />
+            );
+        }
+        if (publishButton) dockTabs.push(<Fragment key="publish">{publishButton}</Fragment>);
     }
 
     const moreFreshEnter = moreToolsOpen && !conMoreInstantReveal;
@@ -344,6 +391,17 @@ export function ConstructionToolbar({
                             <p className="arborito-menu-section">{secTools}</p>
                         </div>
                         <div className="px-4 w-full box-border pb-1">
+                            {canExport ? (
+                                <MmenuDrillRow
+                                    id="construction-more-export"
+                                    glyph="📤"
+                                    label={exportRow}
+                                    role="menuitem"
+                                    title={exportL}
+                                    ariaLabel={exportL}
+                                    onClick={onExport}
+                                />
+                            ) : null}
                             {showGovernanceTab ? (
                                 <MmenuDrillRow
                                     id="construction-more-governance"

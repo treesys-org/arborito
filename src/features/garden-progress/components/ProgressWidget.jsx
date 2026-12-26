@@ -217,7 +217,7 @@ export function ProgressWidget() {
                 ui={ui}
                 mobile
                 title={progressHeading}
-                subtitle={ui.progressBackpackTagline || 'Lo que llevas en el bosque'}
+                subtitle={ui.progressBackpackTagline || 'Your progress in this course'}
                 leadingIcon="🎒"
                 tagClass="btn-close-mobile-mochila"
                 onClose={closeMobile}

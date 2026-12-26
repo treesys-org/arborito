@@ -233,7 +233,7 @@ export function resolveScopePublishButton(ui, opts = {}) {
             : pubComposed
               ? ui.publicTreePublishComposedTooltip || ui.publicTreeDockTooltip || 'Publish tree playlist'
               : pubBranch
-                ? ui.publicTreePublishBranchTooltip || 'Publish this branch online'
+                ? ui.publicTreePublishBranchTooltip || 'Publish this course online'
                 : ui.publicTreeDockTooltip || 'Make tree public';
 
     const pubShort = pubActsAsUnpublish
@@ -249,7 +249,7 @@ export function resolveScopePublishButton(ui, opts = {}) {
               : pubBranch
                 ? ui.publicTreePublishBranchDockLabel ||
                   ui.publicTreePublishBranchLabel ||
-                  'Publish branch'
+                  'Publish course'
                 : ui.publicTreeDockLabel || 'Publish';
 
     const pubNote =

@@ -76,13 +76,13 @@ export function ModalConstructionEditPick() {
     const branches = Array.isArray(modal?.branches) ? modal.branches : [];
 
     const title = ui.constructionEnterPickTitle || 'What do you want to edit?';
-    const treeLbl = ui.constructionEnterPickTree || 'Tree (playlist)';
-    const treeHint = ui.constructionEnterPickTreeHint || 'Opens Forest → Trees';
-    const branchSection = ui.constructionEnterPickBranches || 'Edit lessons in a branch';
+    const treeLbl = ui.constructionEnterPickTree || 'Playlist';
+    const treeHint = ui.constructionEnterPickTreeHint || 'Opens Courses → My courses';
+    const branchSection = ui.constructionEnterPickBranches || 'Edit lessons in a course';
     const emptyHint =
         ui.constructionEnterPickEmpty ||
         ui.constructionEnterBranchToEdit ||
-        'Add branches to this tree in Forest → Trees, then come back.';
+        'Add courses to this playlist in Courses → My courses, then come back.';
 
     useEffect(() => {
         void ensureDeferredConstructionStyles();

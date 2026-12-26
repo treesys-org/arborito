@@ -712,7 +712,7 @@ export class AILogic {
                 finalText =
                     ui.sageEmptyReplyFallback ||
                     (lang === 'ES'
-                        ? 'No pude armar una respuesta clara. Probá reformular.'
+                        ? 'No pude armar una respuesta clara. Prueba a reformular.'
                         : 'I could not form a clear reply. Try rephrasing.');
             }
 

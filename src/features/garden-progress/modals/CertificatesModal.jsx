@@ -211,7 +211,7 @@ function AchievementsBody({ tab, sections, earnedOnly, query, mob, ui, onView })
             {showCompletions && trees.length > 0 && (
                 <section>
                     {tab === 'all' && (
-                        <SectionHeading>{ui.achievementsSectionTrees || 'Árboles completados'}</SectionHeading>
+                        <SectionHeading>{ui.achievementsSectionTrees || 'Playlists'}</SectionHeading>
                     )}
                     <div className="flex flex-col gap-2">
                         {trees.map((item, idx) => (
@@ -227,7 +227,7 @@ function AchievementsBody({ tab, sections, earnedOnly, query, mob, ui, onView })
                 <section>
                     {tab === 'all' && (
                         <SectionHeading>
-                            {ui.achievementsSectionBranches || 'Ramas completadas'}
+                            {ui.achievementsSectionBranches || 'Courses'}
                         </SectionHeading>
                     )}
                     <div className="flex flex-col gap-2">

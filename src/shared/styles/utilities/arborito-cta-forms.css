@@ -262,7 +262,7 @@
 .arborito-cta-red,
 .arborito-cta-sky,
 .arborito-cta-indigo {
-    transition: background-color 150ms;
+    transition: background-color 150ms, box-shadow 150ms, transform 120ms;
     -webkit-text-fill-color: currentColor;
 }
 
@@ -270,8 +270,23 @@
     background-color: var(--arborito-cta-emerald-bg);
     color: var(--arborito-cta-emerald-fg, #fff);
 }
+.arborito-cta-emerald:hover:not(:disabled),
+.arborito-cta-slate:hover:not(:disabled),
+.arborito-cta-amber:hover:not(:disabled),
+.arborito-cta-brown:hover:not(:disabled),
+.arborito-cta-rose:hover:not(:disabled),
+.arborito-cta-purple:hover:not(:disabled),
+.arborito-cta-blue:hover:not(:disabled),
+.arborito-cta-green:hover:not(:disabled),
+.arborito-cta-red:hover:not(:disabled),
+.arborito-cta-sky:hover:not(:disabled),
+.arborito-cta-indigo:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgb(15 23 42 / 0.16);
+}
 .arborito-cta-emerald:hover:not(:disabled) {
     background-color: var(--arborito-cta-emerald-bg-hover);
+    box-shadow: 0 0 0 3px rgb(16 185 129 / 0.42), 0 6px 16px rgb(6 78 59 / 0.18);
 }
 .arborito-cta-emerald:disabled {
     opacity: 0.45;
@@ -284,6 +299,7 @@
 }
 .arborito-cta-slate:hover:not(:disabled) {
     background-color: var(--arborito-cta-slate-bg-hover);
+    box-shadow: 0 0 0 3px rgb(16 185 129 / 0.32), 0 6px 16px rgb(6 78 59 / 0.12);
 }
 .arborito-cta-slate:disabled {
     opacity: 0.4;

@@ -1,3 +1,4 @@
+import { getArboritoStore } from '../../../../../core/store-singleton.js';
 import { parseNostrTreeUrl } from '../../../../nostr/api/nostr-refs.js';
 import { getSageNodeFields } from '../../../api/sage-contextual.js';
 import { buildTreeBreadcrumb } from '../../../api/ai-context.js';
@@ -18,8 +19,39 @@ import {
 } from './SageGuideParts.jsx';
 
 function treeTitle(learning) {
-    const raw = learning.rawGraphData;
-    return (raw && raw.meta && (raw.meta.title || raw.meta.name)) || '';
+    const raw = learning?.rawGraphData;
+    const meta = raw && raw.meta;
+    const fromMeta = String((meta && (meta.title || meta.name)) || '').trim();
+    if (fromMeta) return fromMeta;
+    const langs = raw && raw.languages;
+    if (langs && typeof langs === 'object') {
+        const store = getArboritoStore();
+        const langKey = String(
+            (store && typeof store.getCurrentContentLangKey === 'function' && store.getCurrentContentLangKey()) ||
+                learning?.lang ||
+                ''
+        ).trim();
+        const fromExact = String((langKey && langs[langKey] && langs[langKey].name) || '').trim();
+        if (fromExact) return fromExact;
+        const wanted = langKey.toUpperCase();
+        const wantedBase = wanted.slice(0, 2);
+        for (const [key, root] of Object.entries(langs)) {
+            const ku = String(key || '')
+                .trim()
+                .toUpperCase();
+            if (ku === wanted || (wantedBase && ku.slice(0, 2) === wantedBase)) {
+                const name = String(root?.name || '').trim();
+                if (name) return name;
+            }
+        }
+        for (const root of Object.values(langs)) {
+            const name = String(root?.name || '').trim();
+            if (name) return name;
+        }
+    }
+    const dataName = String(learning?.data?.name || '').trim();
+    if (dataName) return dataName;
+    return String(learning?.activeSource?.name || '').trim();
 }
 
 function countLessons(root) {
@@ -30,7 +62,7 @@ function countLessons(root) {
         if (!n || typeof n !== 'object') return;
         if (n.type === 'leaf') leaves += 1;
         else if (n.type === 'exam') exams += 1;
-        else if (n.type === 'branch' || n.type === 'root') modules += 1;
+        else if (n.type === 'branch') modules += 1;
         if (Array.isArray(n.children)) n.children.forEach(walk);
     };
     walk(root);
@@ -84,7 +116,11 @@ function treeCountChip(ui, counts) {
         .replace('{leaves}', String(counts.leaves))
         .replace('{modules}', String(Math.max(0, counts.modules)));
     if (counts.exams > 0) {
-        line += (ui.sageGuideTreeExamsSuffix || ' · {exams} exams').replace('{exams}', String(counts.exams));
+        const examTpl =
+            counts.exams === 1
+                ? ui.sageGuideTreeExamSuffix || ' · {exams} exam'
+                : ui.sageGuideTreeExamsSuffix || ' · {exams} exams';
+        line += examTpl.replace('{exams}', String(counts.exams));
     }
     return line;
 }
@@ -101,7 +137,7 @@ function buildTreeHub(ui, learning) {
                 <SageGuideHero
                     icon="🌳"
                     kicker={ui.sageGuideTreeKicker || 'Your course now'}
-                    title={title || (ui.sageGuideTreeUntitled || 'This tree')}
+                    title={title || (ui.sageGuideTreeUntitled || 'This course')}
                     details={courseDetails}
                     chip={countLine}
                     compact
@@ -282,7 +318,7 @@ function buildConstructionHub(ui, learning, node) {
                 <SageGuideHero
                     icon="👷"
                     kicker={ui.sageConstructGuideSubtitle || ui.navConstruct || 'Construction Mode'}
-                    title={title || (ui.sageGuideTreeUntitled || 'Editing the tree')}
+                    title={title || (ui.sageGuideTreeUntitled || 'Editing the course')}
                     chip={chip}
                     compact
                 />

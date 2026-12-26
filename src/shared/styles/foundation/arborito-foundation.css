@@ -96,7 +96,7 @@
         rgb(220 252 231) 100%
     );
     --arborito-chrome-tile: rgb(255 255 255);
-    --arborito-chrome-tile-hover: rgb(236 253 245);
+    --arborito-chrome-tile-hover: rgb(187 247 208);
     /* Top-right chip bar (perfil / mochila / sol) — opaque plate behind buttons */
     --arborito-mob-top-actions-shield-bg: var(--arborito-chrome-gradient);
     --arborito-mob-top-actions-shield-bg-solid: var(--arborito-canopy-mid);
@@ -168,7 +168,7 @@
         rgb(10 12 18) 100%
     );
     --arborito-chrome-tile: rgb(28 33 44);
-    --arborito-chrome-tile-hover: rgb(36 42 56);
+    --arborito-chrome-tile-hover: rgb(6 78 59 / 0.78);
     --arborito-mob-top-actions-shield-bg-solid: rgb(20 24 32);
     --arborito-mob-top-actions-shield-shadow: 0 4px 20px rgb(0 0 0 / 0.45);
     --arborito-bark-tile: rgb(28 33 44);
@@ -182,7 +182,7 @@
     --arborito-lichen: rgb(52 211 153 / 0.35);
     --arborito-bark-ink: rgb(244 244 245);
     --arborito-moss-border: rgb(255 255 255 / 0.1);
-    --arborito-moss-border-strong: rgb(255 255 255 / 0.16);
+    --arborito-moss-border-strong: rgb(52 211 153 / 0.62);
     --color-text-primary: rgb(244 244 245);
     --color-text-secondary: rgb(161 161 170);
     --color-text-muted: rgb(113 113 122);

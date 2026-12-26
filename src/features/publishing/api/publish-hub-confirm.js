@@ -16,7 +16,7 @@ export function buildPublishHubConfirmBody(store, { republish }) {
           stripHtmlForPlainText(ui.publicTreeRepublishBody) ||
           'Updates the public copy. Links and share code stay the same.'
         : ui.publicTreeHubConfirmBody ||
-          'This creates a public copy. Share only material you’re allowed to, with no personal data (more in About → Legal). After ~12 months unused it unpublishes itself (GDPR).';
+          'Public copy under CC BY-SA 4.0. Share only material you may share, with no personal or confidential data. You can unpublish later. Unused copies unpublish after about 12 months.';
     return { body: stripHtmlForPlainText(body) };
 }
 

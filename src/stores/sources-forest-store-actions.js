@@ -134,7 +134,7 @@ export async function saveComposedTreeFromDraftAction({ treeId = '', name, branc
             await store.userStore.ensureBranchesHydrated();
             const ids = (Array.isArray(branchIds) ? branchIds : []).map(String).filter(Boolean);
             if (!ids.length) {
-                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one branch.', true);
+                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one course.', true);
                 return null;
             }
             const branchRefs = branchRefsFromIds(store, ids);
@@ -178,15 +178,15 @@ export async function createComposedTreeInteractiveAction() {
 
             const ui = store.ui;
             const name = await store.prompt(
-                ui.sourcesCreateTreePrompt || 'Name your tree:',
+                ui.sourcesCreateTreePrompt || 'Playlist name',
                 '',
-                ui.sourcesCreateTree || 'Create tree'
+                ui.sourcesCreateTree || 'Create playlist'
             );
             if (!name) return null;
             const picked = await store.pickBranchesForTree(ui);
             if (picked == null) return null;
             if (!picked.length) {
-                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one branch.', true);
+                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one course.', true);
                 return null;
             }
             const branchRefs = branchRefsFromIds(store, picked);
@@ -217,7 +217,7 @@ export async function editComposedTreeInteractiveAction(treeId) {
             const picked = await store.pickBranchesForTree(ui, currentIds);
             if (picked == null) return false;
             if (!picked.length) {
-                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one branch.', true);
+                store.notify(ui.sourcesCreateTreeNoBranches || 'Pick at least one course.', true);
                 return false;
             }
             const branchRefs = branchRefsFromIds(store, picked);
@@ -321,9 +321,9 @@ export async function addBranchToTreeInteractiveAction(branchId) {
             const trees = store.userStore.state.trees || [];
             if (!trees.length) {
                 const name = await store.prompt(
-                    ui.sourcesCreateTreePrompt || 'Name your tree:',
+                    ui.sourcesCreateTreePrompt || 'Playlist name',
                     String(branch.name || '').trim(),
-                    ui.sourcesCreateTree || 'Create tree'
+                    ui.sourcesCreateTree || 'Create playlist'
                 );
                 if (!name) return false;
                 const branchRefs = branchRefsFromIds(store, [bid]);
@@ -345,12 +345,12 @@ export async function addBranchToTreeInteractiveAction(branchId) {
             }));
             choices.push({
                 id: '__new__',
-                label: `＋ ${ui.sourcesCreateTree || 'Create new tree…'}`,
+                label: `＋ ${ui.sourcesCreateTree || 'Create playlist'}`,
             });
-            const bodyTpl = ui.sourcesAddToTreeBody || 'Pick a tree to add “{{name}}”.';
+            const bodyTpl = ui.sourcesAddToTreeBody || 'Pick a playlist to add “{{name}}”.';
             const picked = await store.showDialog({
                 type: 'choice',
-                title: ui.sourcesAddToTree || 'Add to tree…',
+                title: ui.sourcesAddToTree || 'Add to playlist…',
                 body: bodyTpl.replace(/\{\{name\}\}/g, String(branch.name || bid)),
                 choices,
                 hideCancel: false,
@@ -359,9 +359,9 @@ export async function addBranchToTreeInteractiveAction(branchId) {
             const target = String(picked || '');
             if (target === '__new__') {
                 const name = await store.prompt(
-                    ui.sourcesCreateTreePrompt || 'Name your tree:',
+                    ui.sourcesCreateTreePrompt || 'Playlist name',
                     String(branch.name || '').trim(),
-                    ui.sourcesCreateTree || 'Create tree'
+                    ui.sourcesCreateTree || 'Create playlist'
                 );
                 if (!name) return false;
                 const branchRefs = branchRefsFromIds(store, [bid]);

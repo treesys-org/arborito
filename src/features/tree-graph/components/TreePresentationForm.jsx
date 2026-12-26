@@ -178,6 +178,9 @@ export const TreePresentationForm = forwardRef(function TreePresentationForm(
             return { ok: false, message };
         }
 
+        /* Closing or publishing with no edits must not rewrite the branch. */
+        if (!isDirty) return { ok: true };
+
         const normalized = resolveSupportForSave(rawSupport, baseline.supportUrl, supportChanged);
         savePresentationMetadata({
             aboutKind,
@@ -194,6 +197,7 @@ export const TreePresentationForm = forwardRef(function TreePresentationForm(
         baseline.supportUrl,
         desc,
         identityName,
+        isDirty,
         pubLim.authorMin,
         pubLim.descriptionMin,
         supportUrl,
@@ -214,10 +218,11 @@ export const TreePresentationForm = forwardRef(function TreePresentationForm(
         aboutKind === 'tree'
             ? ui.treeMetaSave || 'Save tree info'
             : ui.treeMetaSaveBranch || ui.treeMetaSave || 'Save branch info';
-    const minHint = String(ui.treeMetaMinCharsHint || 'Minimum {n} characters (required).').replace(
+    const minHint = String(ui.treeMetaMinCharsHint || 'At least {n} characters.').replace(
         /\{n\}/g,
         String(pubLim.descriptionMin)
     );
+    const showMinHint = !publishHub || String(desc || '').trim().length < pubLim.descriptionMin;
 
     const showHeading = !hideTitle && title;
     const showDescLabel = !hideDescLabel && !showHeading;
@@ -231,7 +236,9 @@ export const TreePresentationForm = forwardRef(function TreePresentationForm(
                     {descLabel} <span className="text-red-600" title={ui.publishMissingDescription || ''}>*</span>
                 </label>
                 ) : null}
-                <p className="text-[9px] font-bold arborito-text-muted m-0 -mt-0.5">{minHint}</p>
+                {showMinHint ? (
+                    <p className="text-[9px] font-bold arborito-text-muted m-0 -mt-0.5">{minHint}</p>
+                ) : null}
                 <textarea
                     id="tree-pres-desc"
                     rows={3}
@@ -258,24 +265,7 @@ export const TreePresentationForm = forwardRef(function TreePresentationForm(
                     {ui.treeMetaSupportHint ||
                         'Stripe, Mercado Pago, PayPal.me, Ko-fi, or Buy Me a Coffee (https).'}
                 </p>
-                {publishHub ? (
-                    <>
-                        <p className="text-[10px] leading-snug text-slate-600 dark:text-slate-300 m-0 pt-1">
-                            {ui.constructionBranchMetaFileHint}
-                        </p>
-                        <button
-                            type="button"
-                            id="tree-pres-save"
-                            disabled={!canSave}
-                            className={`arborito-tree-pres-save w-full py-2.5 rounded-xl arborito-cta-emerald font-black text-xs shadow-sm border border-emerald-700/25 transition-[transform,opacity,box-shadow] active:scale-[0.98]${canSave ? ' arborito-tree-pres-save--ready' : ''}`}
-                            onClick={() => onSave()}
-                        >
-                            {ui.constructionBranchMetaSaveLabel ||
-                                ui.treeMetaSaveBranch ||
-                                ui.treeMetaSave}
-                        </button>
-                    </>
-                ) : (
+                {publishHub ? null : (
                     <button
                         type="button"
                         id="tree-pres-save"

@@ -189,6 +189,19 @@ html.dark .arborito-dialog-summary-card {
     background: var(--arborito-theme-modal-dock-panel-background, var(--arborito-theme-surface-bg)) !important;
 }
 
+/* Short confirms: keep the sheet full screen and park the copy in the open body. */
+:is(html.arborito-shell-mobile, html.force-mobile)
+    #modal-backdrop.arborito-modal--dialog
+    .arborito-dialog-sheet-body:not(.arborito-dialog-choice-sheet) {
+    justify-content: center;
+}
+
+:is(html.arborito-shell-mobile, html.force-mobile)
+    #modal-backdrop.arborito-modal--dialog
+    .arborito-dialog-body-block.arborito-dialog-scroll {
+    justify-content: center;
+}
+
 #modal-backdrop.arborito-modal--dialog.arborito-modal--danger .arborito-modal-footer .btn-confirm,
 #modal-backdrop.arborito-modal--danger .arborito-modal-footer .btn-confirm {
     min-height: 3rem;

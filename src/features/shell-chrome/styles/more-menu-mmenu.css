@@ -271,21 +271,21 @@ html.arborito-desktop .mobile-version-fixed-slot .arborito-mobile-version-root {
     animation: none !important;
 }
 
-/* Compact construction hubs — profile / language style (content height, rounded top) */
-:is(html.arborito-construction-mobile, html.force-mobile.arborito-construction-mobile)
+/* Phone construction hubs stay full height above the dock, same as More. */
+:is(html.arborito-construction-mobile:not(.arborito-desktop), html.force-mobile.arborito-construction-mobile:not(.arborito-desktop))
     .construction-panel-host
-    #construction-dock-hub-sheet.arborito-sheet--hub-compact:not([hidden]) {
-    top: auto !important;
+    #construction-dock-hub-sheet.arborito-sheet--mobile-more.arborito-sheet--hub-compact:not([hidden]) {
+    top: 0 !important;
     height: auto !important;
-    max-height: min(85dvh, calc(100dvh - var(--arborito-chrome-dock-gap, 4.25rem) - 1.5rem)) !important;
-    border-radius: var(--arborito-radius-sheet, 1.5rem) var(--arborito-radius-sheet, 1.5rem) 0 0 !important;
-    border: 1px solid rgb(226 232 240 / 0.9) !important;
+    max-height: none !important;
+    border-radius: 0 !important;
+    border: none !important;
     overflow: hidden;
 }
 
 html.dark.arborito-construction-mobile .construction-panel-host
     #construction-dock-hub-sheet.arborito-sheet--hub-compact:not([hidden]) {
-    border-color: rgb(51 65 85 / 0.9) !important;
+    border-color: transparent !important;
 }
 
 :is(html.arborito-shell-mobile, html.force-mobile) .arborito-sheet.arborito-sheet--mobile-more .arborito-mmenu-scroll {
@@ -331,6 +331,20 @@ html.dark.arborito-construction-mobile .construction-panel-host
     min-height: 3.25rem;
     display: flex;
     align-items: center;
+}
+
+:is(html.arborito-shell-mobile, html.force-mobile) #construction-more-sheet .arborito-mmenu-scroll {
+    display: flex;
+    flex-direction: column;
+}
+
+:is(html.arborito-shell-mobile, html.force-mobile) #construction-more-sheet .arborito-mmenu-drill-row {
+    min-height: 4.15rem;
+}
+
+:is(html.arborito-shell-mobile, html.force-mobile) [data-arborito-panel="modal-language"] .arborito-lang-pill {
+    min-height: 4.25rem;
+    font-size: 1.05rem;
 }
 
 :is(html.arborito-shell-mobile, html.force-mobile) .arborito-sheet.arborito-sheet--mobile-more.arborito-dock-modal-enter {

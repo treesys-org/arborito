@@ -110,6 +110,7 @@ export function useSourcesState({ embed }) {
     const bump = useCallback(() => bumpTick((n) => n + 1), []);
 
     const toggleRowActions = useCallback((key) => {
+        const opening = !rowActionsOpen.has(key);
         setRowActionsOpen((prev) => {
             const next = new Set(prev);
             if (next.has(key)) next.delete(key);
@@ -117,7 +118,19 @@ export function useSourcesState({ embed }) {
             return next;
         });
         bump();
-    }, [bump]);
+        if (!opening) return;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                const safeKey = String(key).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+                const openBtn = document.querySelector(
+                    `.arborito-sources-icon-btn[data-sources-row-key="${safeKey}"]`
+                );
+                openBtn
+                    ?.closest('.arborito-surface-tile')
+                    ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+            });
+        });
+    }, [bump, rowActionsOpen]);
 
     const close = useCallback(
         (opts = {}) => {

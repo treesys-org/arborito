@@ -325,10 +325,16 @@ html.dark .mobile-trunk-fade { background: var(--arborito-vignette-trunk, linear
 .mobile-panel-cta:active, .mobile-path-cta:active { transform: scale(0.95); }
 .mobile-panel-cta--read, .mobile-path-cta--read { border-color: rgb(59 130 246 / 0.5); background: rgb(59 130 246 / 0.14); color: rgb(219 234 254); }
 html:not(.dark) .mobile-panel-cta--read, html:not(.dark) .mobile-path-cta--read { border-color: rgb(37 99 235 / 0.45); background: rgb(219 234 254 / 0.85); color: rgb(30 64 175); }
+.mobile-panel-cta--read:hover, .mobile-path-cta--read:hover { background: rgb(59 130 246 / 0.28); border-color: rgb(96 165 250 / 0.85); }
+html:not(.dark) .mobile-panel-cta--read:hover, html:not(.dark) .mobile-path-cta--read:hover { background: rgb(191 219 254); border-color: rgb(37 99 235 / 0.8); }
 .mobile-panel-cta--forum, .mobile-path-cta--forum { border-color: rgb(56 189 248 / 0.55); background: rgb(56 189 248 / 0.12); color: rgb(224 242 254); }
 html:not(.dark) .mobile-panel-cta--forum, html:not(.dark) .mobile-path-cta--forum { border-color: rgb(14 116 144 / 0.42); background: rgb(14 116 144 / 0.10); color: rgb(12 74 110); }
+.mobile-panel-cta--forum:hover, .mobile-path-cta--forum:hover { background: rgb(56 189 248 / 0.34); border-color: rgb(125 211 252 / 0.9); }
+html:not(.dark) .mobile-panel-cta--forum:hover, html:not(.dark) .mobile-path-cta--forum:hover { background: rgb(14 116 144 / 0.24); border-color: rgb(14 116 144 / 0.82); }
 .mobile-panel-cta--arcade, .mobile-path-cta--arcade { border-color: rgb(249 115 22 / 0.55); background: rgb(249 115 22 / 0.14); color: rgb(254 215 170); }
 html:not(.dark) .mobile-panel-cta--arcade, html:not(.dark) .mobile-path-cta--arcade { border-color: rgb(234 88 12 / 0.65); background: rgb(255 237 213); color: rgb(124 45 18); }
+.mobile-panel-cta--arcade:hover, .mobile-path-cta--arcade:hover { background: rgb(249 115 22 / 0.38); border-color: rgb(251 146 60 / 0.95); }
+html:not(.dark) .mobile-panel-cta--arcade:hover, html:not(.dark) .mobile-path-cta--arcade:hover { background: rgb(254 215 170); border-color: rgb(234 88 12); }
 .mobile-path-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
 .mobile-child-row { display: flex; align-items: center; min-height: 3.5rem; padding: 0.5rem; cursor: pointer; border-radius: 1rem; transition: all 0.2s ease; position: relative; margin-bottom: 0.4rem; touch-action: pan-y; -webkit-tap-highlight-color: transparent; background: rgba(15, 23, 42, 0.25); border: 1px solid rgba(255, 255, 255, 0.03); }
 .mobile-child-row .mobile-child-knot { margin-top: 0; }
@@ -490,6 +496,23 @@ html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mob
     background: rgb(250 245 243);
     border-color: rgb(214 182 169 / 0.8);
 }
+html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
+    background: rgb(236 253 245);
+    border-color: rgb(16 185 129 / 0.78);
+    box-shadow: 0 4px 14px rgb(6 78 59 / 0.16);
+}
+html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-leaf):not(.is-empty):hover {
+    background: rgb(243 232 255);
+    border-color: rgb(168 85 247 / 0.78);
+}
+html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-exam):not(.is-empty):hover {
+    background: rgb(254 226 226);
+    border-color: rgb(239 68 68 / 0.78);
+}
+html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-root):not(.is-empty):hover {
+    background: rgb(239 223 218);
+    border-color: rgb(141 110 99 / 0.82);
+}
 html:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-name {
     color: rgb(15 23 42);
 }
@@ -539,6 +562,23 @@ html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-ch
 html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-root):not(.is-empty) {
     background: rgb(32 26 24 / 0.8);
     border-color: rgb(141 110 99 / 0.32);
+}
+html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
+    background: rgb(6 78 59 / 0.55);
+    border-color: rgb(52 211 153 / 0.62);
+    box-shadow: 0 0 0 1px rgb(52 211 153 / 0.42);
+}
+html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-leaf):not(.is-empty):hover {
+    background: rgb(46 32 68 / 0.92);
+    border-color: rgb(167 139 250 / 0.7);
+}
+html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-exam):not(.is-empty):hover {
+    background: rgb(64 28 34 / 0.92);
+    border-color: rgb(248 113 113 / 0.7);
+}
+html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:has(.mobile-child-knot.tone-root):not(.is-empty):hover {
+    background: rgb(62 42 34 / 0.92);
+    border-color: rgb(214 182 169 / 0.7);
 }
 html.dark .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-knot.tone-leaf {
     border-color: var(--color-node-leaf);

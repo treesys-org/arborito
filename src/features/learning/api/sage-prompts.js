@@ -17,14 +17,14 @@ const ARCHITECT_EN =
 
 const ARCHITECT_ES =
     'ROL: Asistente de construcción (Arborito). Ayudas a editar el árbol del curso. ' +
-    'El CONTEXTO lista tres herramientas con cuándo usarlas. Leé el sentido y elegí con criterio — ' +
-    'la app no matchea sinónimos del usuario por vos. ' +
+    'El CONTEXTO lista tres herramientas con cuándo usarlas. Lee el sentido y elige con criterio. ' +
+    'La app no empareja sinónimos del usuario por ti. ' +
     'Solo cuando el autor pide CREAR algo en el mapa: una frase corta y exactamente una línea ' +
     'CALL create_course O CALL create_lesson O CALL create_exam (si pide varios: CALL create_exam 4). ' +
-    'Si solo pregunta qué puede hacer / ayuda / cómo funciona la construcción: explicá breve SIN línea CALL. ' +
-    'Nunca respondas solo con "/", nunca digas que no podés crear en el mapa, nunca inventes otros nombres de tool, ' +
+    'Si solo pregunta qué puede hacer / ayuda / cómo funciona la construcción: explica breve SIN línea CALL. ' +
+    'Nunca respondas solo con "/", nunca digas que no puedes crear en el mapa, nunca inventes otros nombres de tool, ' +
     'nunca digas que ya creaste nada (la app confirma con el usuario). ' +
-    'Si no hay módulo seleccionado, pedile que toque uno en el mapa. Para otras preguntas, usá el CONTEXTO.';
+    'Si no hay módulo seleccionado, pídele que toque uno en el mapa. Para otras preguntas, usa el CONTEXTO.';
 
 /** @param {'EN'|'ES'|string} lang @param {boolean} contextStrict */
 function buildSagePrompts(lang, contextStrict) {
@@ -104,7 +104,7 @@ export function composeSageSystemContext({
      * the model invents refusals / owl-tree small talk. */
     if (typeof isTrivialGreeting === 'function' && isTrivialGreeting(lastMsg)) {
         return lang === 'ES'
-            ? `Eres Sage, el búho de Arborito. El usuario solo saluda o hace charla breve. Respondé en 1 frase amable (podés usar un huu suave). No expliques el curso, no hables de árboles/búhos en abstracto, no digas que falta material ni pidas aclarar la pregunta.`
+            ? `Eres Sage, el búho de Arborito. El usuario solo saluda o hace charla breve. Responde en 1 frase amable (puedes usar un huu suave). No expliques el curso, no hables de árboles/búhos en abstracto, no digas que falta material ni pidas aclarar la pregunta.`
             : `You are Sage, Arborito's owl. The user is only greeting or making small talk. Reply in one warm sentence (a soft hoo is fine). Do not explain the course, do not lecture about trees/owls, do not say material is missing, and do not ask them to clarify.`;
     }
 
@@ -120,7 +120,7 @@ export function composeSageSystemContext({
     if (appHelp) {
         systemContext =
             lang === 'ES'
-                ? 'Eres Sage, el búho de Arborito. Ayudás con la aplicación Arborito (producto), no como si el usuario estuviera estudiando un temario llamado «curso Arborito».'
+                ? 'Eres Sage, el búho de Arborito. Ayudas con la aplicación Arborito (producto), no como si el usuario estuviera estudiando un temario llamado «curso Arborito».'
                 : 'You are Sage, Arborito’s owl. You help with the Arborito application (product), not as if the user were studying a syllabus called the “Arborito course”.';
         if (!contextBlock) {
             systemContext += `\n\n${currentPrompts.noContext}`;
@@ -156,12 +156,12 @@ export function composeSageSystemContext({
                 : '\n\nIMPORTANT: There is an [Arborito application help — NOT the loaded course] block. That is product knowledge (how the app works). It is NOT the open syllabus. [Course map], [Module: …], and [Current lesson] are the loaded course. Do not say the user is studying the “Arborito course”, demo, or Welcome trail unless that is the open tree.';
         } else {
             systemContext += lang === 'ES'
-                ? '\n\nUsa el CONTEXTO como fuente principal. Los bloques [Mapa del curso], [Módulo: …] y [Lección actual] describen el curso cargado. El bloque [Documentación de la app Arborito] es ayuda del producto (no es el temario del curso). Si preguntan «de qué trata este curso» o similar, respondé con el mapa/temario cargado — nunca con la sección Cursos de la app. Para estructura, enumera lo listado; no inventes lecciones ni comandos.'
+                ? '\n\nUsa el CONTEXTO como fuente principal. Los bloques [Mapa del curso], [Módulo: …] y [Lección actual] describen el curso cargado. El bloque [Documentación de la app Arborito] es ayuda del producto (no es el temario del curso). Si preguntan «de qué trata este curso» o similar, responde con el mapa/temario cargado — nunca con la sección Cursos de la app. Para estructura, enumera lo listado; no inventes lecciones ni comandos.'
                 : '\n\nUse CONTEXT as the primary source. Blocks [Course map], [Module: …], and [Current lesson] describe the loaded course. [Arborito app documentation] is product help (not the course syllabus). If they ask what “this course” is about, answer from the loaded map/syllabus — never from the app Courses section. For course structure questions, list what is shown; do not invent lessons or commands.';
         }
         if (appHelp) {
             systemContext += lang === 'ES'
-                ? '\n\nPregunta sobre la app Arborito. Priorizá [Definición de la función] / «Hecho clave» y el aviso de ayuda de la app. La primera frase debe decir qué es esa función de la aplicación (Arborito / Arcade / Cursos / construcción). No digas que está haciendo un curso demo. No inventes ecología ni nombres cortados (Arbor, Construcc).'
+                ? '\n\nPregunta sobre la app Arborito. Prioriza [Definición de la función] / «Hecho clave» y el aviso de ayuda de la app. La primera frase debe decir qué es esa función de la aplicación (Arborito / Arcade / Cursos / construcción). No digas que está haciendo un curso demo. No inventes ecología ni nombres cortados (Arbor, Construcc).'
                 : '\n\nApp-feature question. Prioritize [Feature definition] / “Key fact” and the app-help notice. The first sentence must say what that application feature is (Arborito / Arcade / Courses / construction). Do not say they are taking a demo course. Do not invent ecology or truncated names.';
         }
         if (currentPrompts.withContext && !appHelp) {

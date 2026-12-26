@@ -18,7 +18,7 @@ function exportSheetHint(ui, name, multiLang, hasVersions) {
     if (hasVersions) {
         return fill(ui.sourcesExportSheetHintEditions, 'Choose which editions to include in “{name}”.');
     }
-    return fill(ui.sourcesExportSheetHintSimple, 'Export “{name}” as an .arborito file.');
+    return fill(ui.sourcesExportSheetHintSimple, 'Download a copy of “{name}” to share or keep.');
 }
 
 /**
@@ -38,8 +38,8 @@ export function ExportCurriculumSheet({ ui, target, onCancel, onConfirm, busy = 
 
     const title =
         target?.kind === 'tree'
-            ? ui.sourcesExportTreeSheetTitle || ui.sourcesExportTree || 'Export tree'
-            : ui.sourcesExportBranchSheetTitle || ui.sourceExport || 'Export branch';
+            ? ui.sourcesExportTreeSheetTitle || ui.sourcesExportTree || 'Export playlist'
+            : ui.sourcesExportBranchSheetTitle || ui.sourceExport || 'Export course';
 
     const name = String(options?.name || target?.name || '').trim();
     const hint = busy

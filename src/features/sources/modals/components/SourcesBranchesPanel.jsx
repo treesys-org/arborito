@@ -494,11 +494,16 @@ export function SourcesBranchesPanel({
                 {showMineExploreCta && !showMineSearchExploreCta ? (
                     <div className="arborito-empty arborito-empty--card arborito-sources-mine-empty mt-1 flex-1 min-h-[12rem] justify-start sm:justify-center">
                         <p className="arborito-empty__title">
-                            {ui.sourcesUnifiedEmptyMine || 'No courses here yet'}
+                            {kindFilter === 'composed-tree'
+                                ? ui.sourcesUnifiedEmptyMinePlaylists || 'No playlists yet'
+                                : ui.sourcesUnifiedEmptyMine || 'No courses here yet'}
                         </p>
                         <p className="arborito-empty__body">
-                            {ui.sourcesUnifiedEmptyMineBody ||
-                                'Browse the network or create your own.'}
+                            {kindFilter === 'composed-tree'
+                                ? ui.sourcesUnifiedEmptyMinePlaylistsBody ||
+                                  'Create a playlist by combining courses.'
+                                : ui.sourcesUnifiedEmptyMineBody ||
+                                  'Browse the network or create your own.'}
                         </p>
                         <button
                             type="button"
@@ -540,7 +545,7 @@ export function SourcesBranchesPanel({
                     <div className="space-y-3">
                         {(activePinForQuery || demoBranch) && listWithoutDemo.length ? (
                             <div className="arborito-sources-list-divider">
-                                <span>{ui.sourcesOtherBranchesHeading || 'Other branches'}</span>
+                                <span>{ui.sourcesOtherBranchesHeading || 'Other courses'}</span>
                             </div>
                         ) : null}
                         {listWithoutDemo.map((it, idx) => {

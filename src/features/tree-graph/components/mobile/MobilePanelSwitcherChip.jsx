@@ -2,6 +2,7 @@ import { useTreeGraph } from '../../hooks/useTreeGraph.js';
 import { CatalogRowEmoji } from '../../../sources/modals/components/CatalogRowEmoji.jsx';
 import { parseNostrTreeUrl } from '../../../nostr/api/nostr-refs.js';
 import {
+    curriculumSwitcherDisplayName,
     curriculumTreeDisplayName,
     getVersionPresentation,
     panelShowsBranchVersionChip,
@@ -99,7 +100,7 @@ function PanelSwitcherChipInner({
     const vp = getVersionPresentation(src, releases, ui);
     const shareKind = src?.type === 'composed-tree' ? 'composed-tree' : 'branch';
     const isPlaylist = shareKind === 'composed-tree';
-    const treeName = curriculumTreeDisplayName(ui) || String(src?.name || '').trim();
+    const treeName = curriculumSwitcherDisplayName(ui) || String(src?.name || '').trim();
     const folderName = current?.type === 'root' ? '' : String(current?.name || '').trim();
     const activeFrozen =
         src?.id &&
@@ -184,7 +185,7 @@ export function MobilePanelSwitcherChip({ current, ui: uiProp, intent = 'version
     const src = activeSource;
     const releases = availableReleases || [];
     const vp = getVersionPresentation(src, releases, ui);
-    const treeName = curriculumTreeDisplayName(ui) || String(current?.name || '').trim();
+    const treeName = curriculumSwitcherDisplayName(ui) || String(current?.name || '').trim();
     const ver = resolvePanelVersionLabel(ui, current, tree);
     const openLbl =
         intent === 'explore'

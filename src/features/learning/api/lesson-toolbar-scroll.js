@@ -7,8 +7,13 @@ function measureToolbarScroll(el) {
     const row = el.closest('.arborito-lesson-construct-row, .arborito-lesson-read-row');
     if (!row) return;
 
+    const host =
+        el.closest('.arborito-lesson-construct-bar, .arborito-lesson-read-bar') || row;
+    const hostOverflows = () =>
+        host.scrollWidth > host.clientWidth + 3 || row.scrollWidth > row.clientWidth + 3;
+
     if (!row.classList.contains('is-toolbar-row-overflowing')) {
-        if (row.scrollWidth <= row.clientWidth + 3) {
+        if (!hostOverflows()) {
             el.classList.remove('is-scrollable');
             return;
         }
@@ -17,7 +22,7 @@ function measureToolbarScroll(el) {
     } else {
         row.classList.remove('is-toolbar-row-overflowing');
         el.classList.remove('is-scrollable');
-        if (row.scrollWidth <= row.clientWidth + 3) {
+        if (!hostOverflows()) {
             return;
         }
         row.classList.add('is-toolbar-row-overflowing');

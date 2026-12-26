@@ -31,8 +31,8 @@ export function deriveWidgetBodyData(ctx, layout = {}) {
     const vitalityLabel = getVitalityLabel(vitalityPct, ui);
     const lumensBalance = getAvailableLumens(g);
     const shieldCount = g.streakShields || 0;
-    const ringLabel = ui.progressRingLabel || 'Crecimiento';
-    const tagline = ui.progressBackpackTagline || 'Lo que llevas en el bosque';
+    const ringLabel = ui.progressRingLabel || 'Course progress';
+    const tagline = ui.progressBackpackTagline || 'Your progress in this course';
     const careEmptyHint =
         dueCount > 0 ? '' : ui.mochilaCareAllClear || ui.arcadeHealthyMsg || 'The forest is calm.';
     const seedsLabelResolved = ui.seedsTitle || ui.gardenTitle || 'Semillas';

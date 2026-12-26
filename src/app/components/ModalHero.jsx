@@ -2,6 +2,11 @@ import { useRef } from 'react';
 import { ChromeEmoji } from './ChromeEmoji.jsx';
 import { shouldShowMobileUI } from '../../shared/ui/breakpoints.js';
 import { useBindMobileTapRef } from '../../shared/ui/useBindMobileTap.js';
+import { getArboritoStore } from '../../core/store-singleton.js';
+
+function modalUi(ui) {
+    return ui || getArboritoStore()?.ui || {};
+}
 
 const MODAL_WIN_X_SVG = (
     <svg
@@ -43,7 +48,8 @@ export function ModalBackButton({ ui, className, tagClass, ariaLabel, buttonId, 
     const blocked = !!disabled;
     useBindMobileTapRef(btnRef, onClick, mobile && !blocked);
     if (!mobile) return null;
-    const label = ariaLabel || ui?.navBack || ui?.close || 'Back';
+    const strings = modalUi(ui);
+    const label = ariaLabel || strings.navBack || strings.close || 'Back';
     return (
         <button
             ref={btnRef}
@@ -65,7 +71,7 @@ export function ModalBackButton({ ui, className, tagClass, ariaLabel, buttonId, 
 /** Desktop × (`arborito-modal-window-x`) — same chrome as DialogModal. Hidden on mobile unless `showOnMobile`. */
 export function ModalCloseButton({ ui, className, showOnMobile, onClick, disabled }) {
     if (!showOnMobile && shouldShowMobileUI()) return null;
-    const label = ui?.close || 'Close';
+    const label = modalUi(ui).close || 'Close';
     const blocked = !!disabled;
     return (
         <button

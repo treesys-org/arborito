@@ -198,8 +198,13 @@ html.arborito-desktop .arborito-mobile-path.mobile-tree-ui .mobile-child-row {
     border-radius: 1rem;
 }
 
-html.arborito-desktop .arborito-mobile-path.mobile-tree-ui .mobile-child-row:hover {
-    background: rgb(52 211 153 / 0.12);
+html.arborito-desktop:not(.dark) .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
+    background: rgb(236 253 245);
+    border-color: rgb(16 185 129 / 0.78);
+}
+html.dark.arborito-desktop .arborito-mobile-path.mobile-tree-ui .mobile-children-panel .mobile-child-row:not(.is-empty):hover {
+    background: rgb(6 78 59 / 0.55);
+    border-color: rgb(52 211 153 / 0.62);
 }
 
 /* Desktop: same pill as mobile — max width so it does not look like a system bar */
@@ -215,8 +220,8 @@ html.arborito-desktop .arborito-mob-dock {
 
 html.arborito-desktop .arborito-desktop-app-header {
     display: grid;
-    /* Narrower center: room for nav (e.g. Teachers) and less overlap feel */
-    grid-template-columns: minmax(0, 1fr) minmax(12rem, min(28rem, 58vw)) minmax(0, 1fr);
+    /* Side columns keep their labels; search takes leftover space and can shrink. */
+    grid-template-columns: max-content minmax(10rem, 1fr) max-content;
     align-items: center;
     column-gap: 0.75rem;
     row-gap: 0.35rem;
@@ -247,8 +252,8 @@ html.arborito-desktop .arborito-desktop-header__left {
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    min-width: 0;
-    max-width: 100%;
+    min-width: max-content;
+    max-width: none;
     overflow: visible;
 }
 

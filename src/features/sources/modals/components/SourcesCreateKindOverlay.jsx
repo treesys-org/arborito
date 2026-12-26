@@ -28,6 +28,7 @@ export function SourcesCreateKindOverlay({ ui, onCancel, onCourse, onPlaylist })
         >
             <div className="arborito-nested-form-shell flex flex-col min-h-0 w-full">
                 <ModalHubHero
+                    ui={ui}
                     mobile={mobile}
                     title={title}
                     leadingIcon="📚"

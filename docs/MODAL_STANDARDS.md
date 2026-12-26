@@ -47,7 +47,7 @@ In `src/features/**/modals/*.jsx` and `components/*.jsx`:
 4. **No** `modalShellHtml` / `modalHeroHtml` / `calloutHtml` in features — use React components from §1.
 5. **Width:** use `panelSize` prop (`compact`, `content`, `dock-hub`, …), see `modal-panel-size.js`. No ad hoc `max-w-*` on the panel.
 6. **Mobile:** `ModalShell` infers `shouldShowMobileUI()`; do not duplicate `arborito-modal--mobile` flags by hand.
-7. **Consolidation / floor (confirm + choice):** binary actions use `DialogModal` / `ModalBinaryFooter` / `arborito-modal-footer` in the shell `footer={…}` slot (sticky bottom). No Unicode `←` / `‹` for back — use `ModalBackChevronIcon` / `arborito-mmenu-back`. Enforced by `npm run check:modal-compliance`.
+7. **Consolidation / floor (confirm + choice):** binary actions use `DialogModal` / `ModalBinaryFooter` / `arborito-modal-footer` in the shell `footer={…}` slot (sticky bottom). On phones, dialogs stay full screen; short copy sits in the open body above the footer. No Unicode `←` / `‹` for back — use `ModalBackChevronIcon` / `arborito-mmenu-back`. Enforced by `npm run check:modal-compliance`.
 8. **Consolidation / mobile Back ghost click:** closing a sheet must not reopen Courses (or other dock tabs) or flash chrome `:active` scale. Use the shared `armPostClosePointerGuard` contract (§8c). Do not nudge dock chrome as a layout “fix”. Enforced by `npm run check:modal-compliance`.
 
 Quick audit before PR:

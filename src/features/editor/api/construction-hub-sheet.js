@@ -1,6 +1,6 @@
 /**
- * Construction dock hub sheet sizing, compact bottom sheets vs full-height hubs.
- * Compact = profile / language pattern (auto height, anchored above dock).
+ * Construction dock hub sheet sizing. On phones every hub fills the sheet above the dock.
+ * Desktop compact hubs keep auto height.
  */
 
 /** @typedef {'localDraft' | 'localPublished' | 'networkOwner' | 'networkGuest' | 'noNetworkTree'} ContributorHubView */

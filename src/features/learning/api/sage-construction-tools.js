@@ -61,7 +61,7 @@ export const SAGE_CONSTRUCT_TOOLS = [
         useWhenEN:
             'Use when the author wants a single teachable page/lesson/content file inside a module — not a whole course folder and not an exam.',
         useWhenES:
-            'Usá cuando el autor quiere una sola página/lección/contenido enseñable dentro de un módulo — no un curso entero ni un examen.',
+            'Usa cuando el autor quiere una sola página/lección/contenido enseñable dentro de un módulo — no un curso entero ni un examen.',
     },
     {
         id: 'create_exam',
@@ -72,7 +72,7 @@ export const SAGE_CONSTRUCT_TOOLS = [
         useWhenEN:
             'Use when the author wants a quiz/exam/assessment node, not a regular lesson or a course folder.',
         useWhenES:
-            'Usá cuando el autor quiere un nodo de examen/cuestionario/evaluación, no una lección normal ni un módulo/curso.',
+            'Usa cuando el autor quiere un nodo de examen/cuestionario/evaluación, no una lección normal ni un módulo/curso.',
     },
 ];
 
@@ -123,12 +123,12 @@ export function buildSageConstructToolsRagBlock(_query = '', lang = 'EN') {
     if (es) {
         return [
             '[Herramientas Arborito — catálogo cerrado]',
-            'Vos elegís la herramienta según el sentido del pedido del autor (no hay lista de sinónimos en la app).',
-            'Solo emití CALL cuando el autor pide crear algo concreto en el mapa. Si pregunta qué puede hacer / ayuda / cómo funciona, explicá sin CALL.',
-            'Si pide N ítems (ej. «haceme 5 módulos», «4 exámenes»), emití: CALL create_course 5  o  CALL create_exam 4 (número al final, máx. 20).',
+            'Elige la herramienta según el sentido del pedido del autor (no hay lista de sinónimos en la app).',
+            'Solo emite CALL cuando el autor pide crear algo concreto en el mapa. Si pregunta qué puede hacer / ayuda / cómo funciona, explica sin CALL.',
+            'Si pide N ítems (ej. «hazme 5 módulos», «4 exámenes»), emite: CALL create_course 5  o  CALL create_exam 4 (número al final, máx. 20).',
             'Si pide uno solo: CALL create_course / create_lesson / create_exam.',
-            'No hay herramienta de borrar/eliminar. Si piden borrar módulos, lecciones o exámenes, decí claramente que no podés borrar desde el chat y que usen el mapa en modo construcción.',
-            'Prohibido: responder solo "/", negar que podés crear en el mapa, inventar otros nombres de tool, decir que ya creaste algo, o fingir que borraste algo.',
+            'No hay herramienta de borrar/eliminar. Si piden borrar módulos, lecciones o exámenes, di claramente que no puedes borrar desde el chat y que usen el mapa en modo construcción.',
+            'Prohibido: responder solo "/", negar que puedes crear en el mapa, inventar otros nombres de tool, decir que ya creaste algo, o fingir que borraste algo.',
             'Tras CALL … la app confirma con el usuario.',
             '',
             ...cards,

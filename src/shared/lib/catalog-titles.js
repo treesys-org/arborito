@@ -96,8 +96,7 @@ const PLACEHOLDER_CATALOG_DESCRIPTIONS = new Set([
 
 /**
  * True when `text` is empty or the old plantBranch defaultGardenName placeholder.
- * Used for **network** Discover / installed listings only — local garden rows may
- * still show “Mi Jardín Privado” as a private starter blurb.
+ * Used for Discover, installed listings, and local course rows.
  * @param {unknown} text
  * @param {{ defaultGardenName?: string }|null|undefined} [ui]
  */

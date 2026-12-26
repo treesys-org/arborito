@@ -298,7 +298,7 @@ export async function mountCurriculum(store, source, forceRefresh = true, opts =
         searchIndexStatus: 'idle',
         searchIndexError: null,
         treeContext:
-            keepGraphVisible || (softOpen && store.state.treeContext)
+            keepGraphVisible || (softOpen && !switchedSource && store.state.treeContext)
                 ? store.state.treeContext
                 : null,
     });

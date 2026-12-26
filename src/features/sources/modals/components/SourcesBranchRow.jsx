@@ -14,7 +14,12 @@ import { SwitchRow } from '../../../../shared/ui/SwitchRow.jsx';
 import { useSourcesStore, useSources } from '../../hooks/useSources.js';
 import { hasGdprNetworkConsent } from '../../../../shared/lib/connected-services/index.js';
 import { SourcesMenuPrefs } from './SourcesMenuPrefs.jsx';
-import { pickTitleForLang, titlesFromTreeLanguages, descriptionsFromTreeLanguages } from '../../../../shared/lib/catalog-titles.js';
+import {
+    pickTitleForLang,
+    titlesFromTreeLanguages,
+    descriptionsFromTreeLanguages,
+    isPlaceholderCatalogDescription,
+} from '../../../../shared/lib/catalog-titles.js';
 
 export function SourcesBranchRow({
     branch,
@@ -64,9 +69,10 @@ export function SourcesBranchRow({
         pickTitleForLang(titlesFromTreeLanguages(branch?.data), lang, '') ||
         String(branch?.name || '').trim() ||
         '—';
-    const displayDesc =
+    const rawDesc =
         pickTitleForLang(descriptionsFromTreeLanguages(branch?.data), lang, '') ||
         String(branch?.data?.description || '').trim();
+    const displayDesc = isPlaceholderCatalogDescription(rawDesc, store?.ui) ? '' : rawDesc;
 
     useEffect(() => {
         try {
@@ -99,7 +105,7 @@ export function SourcesBranchRow({
                             </SourcesPill>
                         ) : null}
                         <SourcesPill className="arborito-pill--emerald arborito-pill--bordered">
-                            {ui.sourcesPillBranch || 'Branch'}
+                            {ui.sourcesPillBranch || 'Course'}
                         </SourcesPill>
                         {!compact && branch?.publishedNetworkUrl ? (
                             <SourcesPill className="arborito-pill--sky arborito-pill--bordered">
@@ -182,7 +188,7 @@ export function SourcesBranchRow({
                 <div className="mt-3 space-y-1">
                     {!isDemoBranch ? (
                         <SourcesMenuPrefs
-                            title={ui.sourcesBranchPrefsHeading || 'This branch'}
+                            title={ui.sourcesBranchPrefsHeading || 'This course'}
                         >
                             <SwitchRow
                                 id={`branch-account-sync-${branch?.id || 'x'}`}
@@ -220,7 +226,7 @@ export function SourcesBranchRow({
                             className="arborito-sources-action-chip arborito-sources-action-chip--accent"
                             onClick={() => onAction?.('add-branch-to-tree', { id: branch?.id })}
                         >
-                            {ui.sourcesAddToTree || 'Add to tree…'}
+                            {ui.sourcesAddToTree || 'Add to playlist…'}
                         </button>
                         <button
                             type="button"
@@ -229,7 +235,7 @@ export function SourcesBranchRow({
                                 onAction?.('tree-info', { id: branch?.id, name: branch?.name })
                             }
                         >
-                            {ui.sourcesBranchInfoButton || 'Branch information'}
+                            {ui.sourcesBranchInfoButton || 'Course information'}
                         </button>
                         <button
                             type="button"

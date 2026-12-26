@@ -96,13 +96,13 @@ export function buildSageRagBrief({ lang, lastMsg, plan, sources = [], appKnowle
         if (plan.courseMapBlock && !plan.moduleBlock) {
             lines.push(
                 L === 'ES'
-                    ? 'Pregunta sobre el CURSO CARGADO (temario), no sobre la app. Usá [Mapa del curso]: título, descripción y módulos listados. NO expliques la sección Cursos de Arborito ni cómo importar .arborito.'
+                    ? 'Pregunta sobre el CURSO CARGADO (temario), no sobre la app. Usa [Mapa del curso]: título, descripción y módulos listados. NO expliques la sección Cursos de Arborito ni cómo importar .arborito.'
                     : 'Question about the LOADED COURSE (syllabus), not the app. Use [Course map]: title, description, and listed modules. Do NOT explain Arborito’s Courses section or how to import .arborito files.'
             );
         } else {
             lines.push(
                 L === 'ES'
-                    ? 'Responde listando exactamente los submódulos y lecciones del bloque [Módulo: …] siguiente. Si también hay [Mapa del curso], usalo para el panorama.'
+                    ? 'Responde listando exactamente los submódulos y lecciones del bloque [Módulo: …] siguiente. Si también hay [Mapa del curso], úsalo para el panorama.'
                     : 'Answer by listing exactly the submodules and lessons in the [Module: …] block below. If [Course map] is also present, use it for the overview.'
             );
         }
@@ -110,10 +110,10 @@ export function buildSageRagBrief({ lang, lastMsg, plan, sources = [], appKnowle
         lines.push(
             appKnowledgeOnly
                 ? L === 'ES'
-                    ? 'Pregunta sobre la APP Arborito (no sobre el curso abierto). Usá [Ayuda de la aplicación Arborito] / [Definición de la función]. Decí qué es esa función de la app; no digas que el usuario estudia el «curso Arborito» ni el demo de Bienvenida.'
+                    ? 'Pregunta sobre la APP Arborito (no sobre el curso abierto). Usa [Ayuda de la aplicación Arborito] / [Definición de la función]. Di qué es esa función de la app; no digas que el usuario estudia el «curso Arborito» ni el demo de Bienvenida.'
                     : 'Question about the Arborito APP (not the open course). Use [Arborito application help] / [Feature definition]. Say what that app feature is; do not claim the user is studying the “Arborito course” or the Welcome demo.'
                 : L === 'ES'
-                  ? 'Pregunta sobre una función de Arborito. Usá el bloque [Definición de la función] como fuente. Nombrá la función con su nombre completo del texto (Arborito, Arcade, Cursos, construcción…) — no inventes nombres cortados (Arbori, Arc). Explicá qué es y cómo se usa solo con hechos de ese bloque. No mezcles otra función ni el curso Linux.'
+                  ? 'Pregunta sobre una función de Arborito. Usa el bloque [Definición de la función] como fuente. Nombra la función con su nombre completo del texto (Arborito, Arcade, Cursos, construcción…) — no inventes nombres cortados (Arbori, Arc). Explica qué es y cómo se usa solo con hechos de ese bloque. No mezcles otra función ni el curso Linux.'
                   : 'App-feature question. Use the [Feature definition] block as source. Name the feature with its full name from the text (Arborito, Arcade, Courses, construction…) — do not invent truncated names. Explain what it is and how to use it only from that block. Do not mix another feature or the Linux course.'
         );
     } else if (plan.intent === SAGE_INTENT.LESSON_QA) {

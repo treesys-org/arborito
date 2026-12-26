@@ -1,6 +1,6 @@
 # Python SDK
 
-Package: **[arborito-sdk](https://github.com/treesys-org/arborito-sdk)** · version **0.2.6**
+Package: **[arborito-sdk](https://github.com/treesys-org/arborito-sdk)** · version **0.2.7**
 
 ## Who are you?
 

@@ -165,7 +165,7 @@ function ConstructionAboutChunkFallback({ ui, mobile, dockHost = false }) {
             ui={ui}
             mobile={mobile}
             title={title}
-            subtitle={ui.publishHubSheetTagline || ui.publicTreePublishBranchTooltip}
+            subtitle={undefined}
             titleId="construction-about-title"
             titleTruncate
             leadingIcon="📤"

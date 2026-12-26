@@ -73,7 +73,7 @@ export function SourcesComposedTreeRow({
                     </p>
                     <div className="arborito-sources-row-meta">
                         <SourcesPill className="arborito-pill--amber arborito-pill--bordered">
-                            {ui.sourcesPillComposedTree || 'Tree'}
+                            {ui.sourcesPillComposedTree || 'Playlist'}
                         </SourcesPill>
                         {!compact && tree.publishedNetworkUrl ? (
                             <SourcesPill className="arborito-pill--sky arborito-pill--bordered">
@@ -157,7 +157,7 @@ export function SourcesComposedTreeRow({
             </div>
             {open ? (
                 <div className="mt-3 space-y-1" data-composed-tree-actions={key}>
-                    <SourcesMenuPrefs title={ui.sourcesTreePrefsHeading || 'This tree'}>
+                    <SourcesMenuPrefs title={ui.sourcesTreePrefsHeading || 'This playlist'}>
                         <SwitchRow
                             id={`tree-account-sync-${tree?.id || 'x'}`}
                             label={ui.privateTreesSyncToggleLabel || 'Sync to my account'}
@@ -193,14 +193,14 @@ export function SourcesComposedTreeRow({
                         className="arborito-sources-action-chip"
                         onClick={() => onAction?.('edit-composed-tree', { id: tree.id })}
                     >
-                        {ui.sourcesEditTree || 'Edit branches'}
+                        {ui.sourcesEditTree || 'Edit courses'}
                     </button>
                     <button
                         type="button"
                         className="arborito-sources-action-chip"
                         onClick={() => onAction?.('composed-tree-info', { id: tree.id })}
                     >
-                        {ui.sourcesComposedTreeInfoButton || 'Tree information'}
+                        {ui.sourcesComposedTreeInfoButton || 'Playlist information'}
                     </button>
                     <button
                         type="button"

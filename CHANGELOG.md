@@ -6,6 +6,42 @@ Arborito ships as **web** ([arborito.org](https://arborito.org), continuous depl
 
 ## Unreleased
 
+## 0.1.8-alpha — 2026-12-26
+
+### Added
+
+- Construction can export the open course as an .arborito file. On phones the action is in More; on desktop it sits on the dock next to Publish.
+
+### Changed
+
+- Course details in the publish sheet save when you close the sheet or publish. The extra Save to branch button is gone.
+- Export, share, and publish actions in Courses and Construction use course and playlist wording.
+- Courses, playlists, Sage, Achievements, Backpack, and Download use course and playlist wording for a general audience. The Achievements tab that lists in-progress items is labeled Progress, and the section headings are Playlists and Courses.
+
+### Fixed
+
+- The desktop header keeps Construction Mode clickable. Search no longer covers that button.
+- The Courses sheet close button uses the current language.
+- Sage shows the open course name and counts modules without treating the course root as a module.
+- An open playlist shows the playlist name on the switcher chip, not the member course currently loaded.
+- New courses no longer use “My Private Garden” as the list description.
+- Opening More on a lower Courses row keeps Delete in view.
+- After leaving a playlist, Achievements lists the open course under Courses.
+- Filtering My courses to Playlists uses playlist empty-state copy.
+- A copied course shows its own name in lesson breadcrumbs.
+- Construction publish and about sheets use course and playlist wording.
+- On phones, construction folder titles use the full card width.
+- Add language in Construction shows a single plus.
+- The publish sheet keeps the legal notice and drops the extra helper lines.
+- The creator support link still lists Stripe, Mercado Pago, PayPal.me, Ko-fi, and Buy Me a Coffee.
+- Phone dialogs stay full screen. Short confirms place the copy in the open body above the actions.
+- Construction hubs on phones stay full height above the dock.
+- On phones, the lesson editor shows the full lesson name and description.
+- On phones and tablets, the lesson editor toolbar keeps every format icon reachable.
+- On tablets, the lesson editor stacks the title above the toolbar so the name and icons stay fully visible.
+- Buttons show a clear accent when the pointer is over them, including Play, lesson rows, and Open.
+- Spanish interface copy uses neutral tú forms.
+
 ## 0.1.7-alpha — 2026-12-26
 
 ### Fixed

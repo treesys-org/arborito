@@ -41,8 +41,8 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
 
     const isEdit = ed.mode === 'edit';
     const title = isEdit
-        ? ui.sourcesEditTreeTitle || ui.sourcesEditTree || 'Edit tree'
-        : ui.sourcesCreateTree || 'Create tree';
+        ? ui.sourcesEditTreeTitle || ui.sourcesEditTree || 'Edit playlist'
+        : ui.sourcesCreateTree || 'Create playlist';
 
     const allBranches = userStore?.state?.branches || [];
     const selectedIds = new Set((ed.branchIds || []).map(String));
@@ -85,7 +85,7 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                 <div className="arborito-tree-editor-body flex flex-col gap-3 w-full max-w-lg mx-auto">
                     <label className="block">
                         <span className="block text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-1">
-                            {ui.sourcesCreateTreePrompt || 'Tree name'}
+                            {ui.sourcesCreateTreePrompt || 'Playlist name'}
                         </span>
                         <input
                             id="inp-tree-editor-name"
@@ -93,7 +93,7 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                             autoComplete="off"
                             value={ed.name || ''}
                             className="arborito-input min-h-11 w-full"
-                            placeholder={ui.sourcesCreateTreePrompt || 'Name your tree'}
+                            placeholder={ui.sourcesCreateTreePrompt || 'Playlist name'}
                             onChange={(e) => updateEditor({ name: e.target.value })}
                         />
                     </label>
@@ -105,7 +105,7 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                         placeholder={
                             ui.sourcesTreeEditorSearchPh ||
                             ui.sourcesBranchesSearchPlaceholder ||
-                            'Search branches…'
+                            'Search courses…'
                         }
                         className="arborito-input min-h-11 w-full"
                         onChange={(e) =>
@@ -131,14 +131,14 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                                 ))
                             ) : (
                                 <p className="m-0 py-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                                    {ui.sourcesTreeEditorEmptySelected || 'Pick at least one branch below.'}
+                                    {ui.sourcesTreeEditorEmptySelected || 'Pick at least one course below.'}
                                 </p>
                             )}
                         </div>
                     </section>
                     <section>
                         <p className="m-0 mb-1.5 text-[10px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                            {ui.sourcesTreeEditorAvailable || 'Add branches'}
+                            {ui.sourcesTreeEditorAvailable || 'Add courses'}
                         </p>
                         <div className="space-y-1.5">
                             {shown.length ? (
@@ -153,7 +153,7 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                                 ))
                             ) : (
                                 <p className="m-0 py-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                                    {ui.sourcesTreeEditorNoMore || 'No more branches to add.'}
+                                    {ui.sourcesTreeEditorNoMore || 'No more courses to add.'}
                                 </p>
                             )}
                             {remaining > 0 ? (
@@ -181,7 +181,7 @@ export function SourcesTreeEditor({ treeEditor, setTreeEditor, ui, mobile, onClo
                     >
                         {isEdit
                             ? ui.dialogConfirmTitle || ui.sourcesEditTree || 'Save'
-                            : ui.sourcesCreateTree || 'Create tree'}
+                            : ui.sourcesCreateTree || 'Create playlist'}
                     </button>
                 </div>
             </div>

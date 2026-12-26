@@ -248,7 +248,7 @@ function resolveScopeActions(ui, scopeKind, opts) {
         publishLabel:
             ui.publicTreePublishBranchDockLabel ||
             ui.publicTreePublishBranchLabel ||
-            'Publish branch',
+            'Publish course',
         folderNote: null,
     };
 }

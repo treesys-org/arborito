@@ -22,7 +22,7 @@ export const DOCUMENT_SEO = {
         ogDescription:
             'Aprende cualquier tema como un árbol visual de lecciones. Gratis y de código abierto: cuestionarios, Jardín de memoria, Arcade opcional. Sin anuncios ni suscripción.',
         jsonLdDescription:
-            'App de aprendizaje gratuita y de código abierto: explorá temas como mapas de lecciones interactivos con cuestionarios, Jardín de memoria y Arcade opcional.',
+            'App de aprendizaje gratuita y de código abierto: explora temas como mapas de lecciones interactivos con cuestionarios, Jardín de memoria y Arcade opcional.',
         imageAlt: 'Mapa de lecciones de Arborito',
         locale: 'es_ES',
     },

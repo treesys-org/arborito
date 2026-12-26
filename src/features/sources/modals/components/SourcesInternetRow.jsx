@@ -218,7 +218,7 @@ export function SourcesInternetRow({
                         >
                             {rowKind === 'composed-tree'
                                 ? ui.sourcesPillComposedTree || 'Tree'
-                                : ui.sourcesPillBranch || 'Branch'}
+                                : ui.sourcesPillBranch || 'Course'}
                         </SourcesPill>
                         {modState.isReported && !isOwner ? (
                             <SourcesPill className="arborito-pill--rose arborito-pill--bordered">
@@ -323,7 +323,7 @@ export function SourcesInternetRow({
                                     })
                                 }
                             >
-                                {ui.sourcesBranchInfoButton || 'Branch information'}
+                                {ui.sourcesBranchInfoButton || 'Course information'}
                             </button>
                             <button
                                 type="button"
@@ -351,7 +351,7 @@ export function SourcesInternetRow({
                                     })
                                 }
                             >
-                                {ui.sourcesBranchInfoButton || 'Branch information'}
+                                {ui.sourcesBranchInfoButton || 'Course information'}
                             </button>
                             <button
                                 type="button"

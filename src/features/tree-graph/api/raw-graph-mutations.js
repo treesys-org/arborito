@@ -120,6 +120,36 @@ function updatePathsFromRoot(root) {
     walk(root, '');
 }
 
+function curriculumRootPathsMatchNames(root) {
+    const walk = (n, parentPath) => {
+        if (!n || typeof n !== 'object') return true;
+        const path = parentPath ? `${parentPath} / ${n.name}` : n.name;
+        if (n.path !== path) return false;
+        if (!Array.isArray(n.children)) return true;
+        return n.children.every((ch) => walk(ch, path));
+    };
+    return walk(root, '');
+}
+
+/**
+ * Rewrite `path` on every language root so breadcrumbs follow the current names.
+ * @param {object|null|undefined} data
+ * @returns {boolean} true when any path changed
+ */
+export function rewriteCurriculumGraphPaths(data) {
+    if (!data || typeof data !== 'object' || !data.languages || typeof data.languages !== 'object') {
+        return false;
+    }
+    let changed = false;
+    for (const root of Object.values(data.languages)) {
+        if (!root || typeof root !== 'object') continue;
+        if (curriculumRootPathsMatchNames(root)) continue;
+        updatePathsFromRoot(root);
+        changed = true;
+    }
+    return changed;
+}
+
 /**
  * @param {object} raw - rawGraphData
  * @param {string} preferredLang

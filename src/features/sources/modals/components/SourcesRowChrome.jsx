@@ -118,7 +118,7 @@ export function SourcesVoteGroup({
 
 export function SourcesShareButton({ ui, shareOpts, onShare }) {
     if (!shareOpts) return null;
-    const aria = ui.sourcesShareButton || 'Share tree';
+    const aria = ui.sourcesShareButton || 'Share';
     return (
         <button
             type="button"
@@ -179,6 +179,7 @@ export function SourcesMoreButton({ ui, rowKey, open, onToggle }) {
         <button
             type="button"
             className="arborito-sources-icon-btn text-sm font-black"
+            data-sources-row-key={rowKey}
             aria-expanded={open ? 'true' : 'false'}
             aria-label={ui.navMore || ui.more || 'More'}
             onClick={(e) => {

@@ -73,7 +73,7 @@ export function ModalConstructionCurriculumLang({ dockHost = false, instantRevea
                 value={selectValue}
                 ariaLabel={fieldLb}
                 canAdd={canAdd}
-                addLabel={ui.conCurriculumLangAddOption || ui.conMoreRowAddLang || '+ Add language…'}
+                addLabel={ui.conCurriculumLangAddOption || ui.conMoreRowAddLang || 'Add language…'}
                 onChange={(code) => setCurriculumEditLang(code || null)}
                 onPickAdd={() => addCurriculumLanguageInteractive({ fromConstructionLangModal: true })}
                 canRemove={canRemove}

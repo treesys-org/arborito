@@ -333,6 +333,32 @@ html.arborito-construction-mobile
   border-color: var(--arborito-theme-branch-version-chip-ver-border-color);
 }
 
+/* Folder header on a phone: Back, icon, and actions stay on the first line so the title can use the full card width. */
+html.arborito-construction-mobile
+  .mobile-tree-ui--construction
+  .mobile-panel-head--branch-construct
+  .mobile-panel-branch-unit__row {
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0.3rem 0.15rem 0.4rem;
+}
+
+html.arborito-construction-mobile
+  .mobile-tree-ui--construction
+  .mobile-panel-head--branch-construct
+  .mobile-panel-branch-unit__tools {
+  margin-left: auto;
+}
+
+html.arborito-construction-mobile
+  .mobile-tree-ui--construction
+  .mobile-panel-head--branch-construct
+  .mobile-panel-branch-version {
+  flex: 1 1 100%;
+  width: 100%;
+  order: 3;
+}
+
 /* Unit chip inherits mobile-tree light text; force readable copy on construction panels. */
 :is(html.arborito-construction-mobile:not(.arborito-desktop), html.force-mobile.arborito-construction-mobile:not(.arborito-desktop))
   .mobile-panel-branch-unit

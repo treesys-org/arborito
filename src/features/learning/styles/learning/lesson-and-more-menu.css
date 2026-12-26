@@ -57,6 +57,22 @@ html:not(.arborito-desktop) .arborito-lesson-mobile-titleblock .arborito-lesson-
     white-space: nowrap;
 }
 
+html:not(.arborito-desktop) .arborito-lesson-mobile-titleblock--construct {
+    margin-top: 0.35rem;
+}
+
+html:not(.arborito-desktop) .arborito-lesson-header-title-input,
+html:not(.arborito-desktop) .arborito-lesson-header-desc-input,
+html:not(.arborito-desktop) .arborito-lesson-mobile-titleblock--construct .arborito-lesson-header-title-input,
+html:not(.arborito-desktop) .arborito-lesson-mobile-titleblock--construct .arborito-lesson-header-desc-input {
+    overflow: hidden;
+    text-overflow: unset;
+    white-space: pre-wrap;
+    resize: none;
+    field-sizing: content;
+    max-height: 3.4em;
+}
+
 html:not(.arborito-desktop) .arborito-lesson-mobile-titleblock .arborito-lesson-meta-hit {
     max-width: 100%;
     min-width: 0;
@@ -210,6 +226,11 @@ html:not(.arborito-desktop) .arborito-lesson-progress-slim {
     box-shadow: none;
     -webkit-appearance: none;
     appearance: none;
+    resize: none;
+    font-family: inherit;
+    field-sizing: content;
+    max-height: 3.4em;
+    overflow: hidden;
 }
 
 .arborito-lesson-mobile-titleblock .arborito-lesson-header-title-input:focus,
@@ -363,7 +384,7 @@ html:not(.arborito-desktop) .arborito-lesson-actions:not(.arborito-lesson-action
     flex-shrink: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 900px) {
     .arborito-lesson-head-main {
         flex-direction: row;
         align-items: flex-start;

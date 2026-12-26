@@ -52,7 +52,7 @@ Pick a subject, explore a visual map at your own pace, plant your own course, tr
 | **Arborito** (this repo) | Web and desktop/mobile app: lesson maps, editor, Care (spaced repetition), optional Arcade |
 | **Public courses** | Publish and discover courses from the app: open network, no central catalogue |
 | **Arborito Games** | Browser minigames via [`arborito-games`](https://github.com/treesys-org/arborito-games) (`window.arborito`) |
-| **arborito-sdk** | Python SDK for scripts, CLIs, and apps outside the browser: [`pip install arborito-sdk`](https://github.com/treesys-org/arborito-sdk) (**0.2.6**) |
+| **arborito-sdk** | Python SDK for scripts, CLIs, and apps outside the browser: [`pip install arborito-sdk`](https://github.com/treesys-org/arborito-sdk) (**0.2.7**) |
 
 Each pillar evolves on its own. See [`ROADMAP.md`](ROADMAP.md) for where we are headed.
 
@@ -102,7 +102,7 @@ arborito-cli shell
 - **In-app authoring:** Construction mode WYSIWYG (recommended for most authors).
 - **Terminal authoring:** `arborito-cli edit`: block list + quiz forms, not raw `@quiz` fences (`edit --raw` for `$EDITOR`).
 
-Docs: [`docs/PYTHON_SDK.md`](docs/PYTHON_SDK.md). Browser Arcade uses **`window.arborito`** (not this package). **Python SDK `0.2.6`**.
+Docs: [`docs/PYTHON_SDK.md`](docs/PYTHON_SDK.md). Browser Arcade uses **`window.arborito`** (not this package). **Python SDK `0.2.7`**.
 
 ## Why we built it
 

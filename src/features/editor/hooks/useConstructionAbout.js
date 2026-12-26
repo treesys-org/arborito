@@ -8,16 +8,8 @@ import { getActivePublishContext } from '../api/construction-scope-publish.js';
 import { useTreeGraphSlice } from '../../../stores/tree-graph-store.js';
 import { useShellUiSlice } from '../../../stores/shell-ui-store.js';
 
-function resolveConstructionAboutSubtitle(ui, aboutKind, publishIntent) {
-    if (publishIntent) {
-        return (
-            ui.publishHubSheetTagline ||
-            (aboutKind === 'tree'
-                ? ui.publicTreePublishComposedTooltip
-                : ui.publicTreePublishBranchTooltip) ||
-            ''
-        );
-    }
+function resolveConstructionAboutSubtitle(ui, publishIntent) {
+    if (publishIntent) return '';
     return ui.constructionAboutSheetTagline || ui.constructionBranchMetaHubHint || '';
 }
 
@@ -30,7 +22,7 @@ function resolveConstructionAboutTitle(ui, aboutKind, publishIntent) {
         ui.constructionBranchPublishTitle ||
         ui.publicTreePublishBranchTooltip ||
         ui.constructionScopeBranchInfoLabel ||
-        'Publish branch'
+        'Publish course'
     );
 }
 
@@ -69,14 +61,19 @@ export function useConstructionAbout() {
         [ui, aboutKind, publishIntent]
     );
     const subtitle = useMemo(
-        () => resolveConstructionAboutSubtitle(ui, aboutKind, publishIntent),
-        [ui, aboutKind, publishIntent]
+        () => resolveConstructionAboutSubtitle(ui, publishIntent),
+        [ui, publishIntent]
     );
     const fromConstructionMore = modal && typeof modal === 'object' && !!modal.fromConstructionMore;
     const instantOpen = fromConstructionMore && mobile;
 
-    const close = useCallback(() => dismissModal(), [dismissModal]);
     const flushMetadata = useCallback(() => formRef.current?.flushMetadata?.(), []);
+    const close = useCallback(() => {
+        /* Persist valid course details when leaving the hub. Incomplete drafts stay
+         * as they were; publishing still validates before going online. */
+        flushMetadata();
+        dismissModal();
+    }, [dismissModal, flushMetadata]);
 
     /* Graph readiness only — do not couple to treeGrowingOverlay (can stick or
      * flip during unrelated loads and blank the hub as if Publicar opened nothing).

@@ -15,7 +15,7 @@
   "guestProgressAccountCta": "Respaldar mi progreso",
   "guestProgressAccountNotNow": "No ahora",
   "signInLocalProgressTitle": "Progreso en este dispositivo",
-  "signInLocalProgressBody": "Este dispositivo ya tiene progreso de aprendizaje. Podés incluirlo en tu cuenta, o apagar el interruptor para usar solo lo que ya está en la cuenta.",
+  "signInLocalProgressBody": "Este dispositivo ya tiene progreso de aprendizaje. Puedes incluirlo en tu cuenta, o apagar el interruptor para usar solo lo que ya está en la cuenta.",
   "signInLocalProgressMergeSwitch": "Incluir el progreso de este dispositivo",
   "signInLocalProgressMergeHint": "Apagado = usar solo lo de la cuenta (no se guarda el progreso de este dispositivo).",
   "signInLocalProgressConfirm": "Iniciar sesión",

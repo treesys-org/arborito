@@ -188,7 +188,7 @@ export function SourcesSavedRow({
                             </SourcesPill>
                         ) : (
                             <SourcesPill className="arborito-pill--emerald arborito-pill--bordered">
-                                {ui.sourcesPillBranch || 'Branch'}
+                                {ui.sourcesPillBranch || 'Course'}
                             </SourcesPill>
                         )}
                         {isActive && !pinned ? (
@@ -252,7 +252,7 @@ export function SourcesSavedRow({
                 <div className="mt-3 space-y-1">
                     {freezeSwitch ? (
                         <SourcesMenuPrefs
-                            title={ui.sourcesTreePrefsHeading || 'This tree'}
+                            title={ui.sourcesTreePrefsHeading || 'This playlist'}
                             tone="freeze"
                         >
                             {freezeSwitch}
@@ -270,7 +270,7 @@ export function SourcesSavedRow({
                                 })
                             }
                         >
-                            {ui.sourcesBranchInfoButton || 'Branch information'}
+                            {ui.sourcesBranchInfoButton || 'Course information'}
                         </button>
                         <button
                             type="button"

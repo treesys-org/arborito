@@ -531,7 +531,7 @@ export async function collectArboritoDemoRagBlock(lang = 'EN', query = '', prese
                 : '[Arborito application help — NOT the loaded course]';
         const notice =
             lang === 'ES'
-                ? 'AVISO: Lo siguiente es conocimiento del producto Arborito (cómo funciona la app). NO es el temario ni la rama que el usuario tiene abierta. No digas que está estudiando el «curso Arborito» / demo / Bienvenida. Respondé como ayuda de la app.'
+                ? 'AVISO: Lo siguiente es conocimiento del producto Arborito (cómo funciona la app). NO es el temario ni la rama que el usuario tiene abierta. No digas que está estudiando el «curso Arborito» / demo / Bienvenida. Responde como ayuda de la app.'
                 : 'NOTICE: The following is Arborito product knowledge (how the app works). It is NOT the syllabus or branch the user has open. Do not say they are studying the “Arborito course” / demo / Welcome trail. Answer as app help.';
         return `${header}\n${notice}\n${body}`;
     }
